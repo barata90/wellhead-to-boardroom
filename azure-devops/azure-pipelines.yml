@@ -1,0 +1,96 @@
+# Azure DevOps: every change is checked on a pull request, released to test after merge, and to production after
+# UAT is signed off. GitHub Actions runs the same checks for the public copy (.github/workflows/checks.yml).
+#
+# Set up once per project
+#   service connections   sc-fabric-test, sc-fabric-prod   workload identity federation, no stored password
+#   environments          w2b-test, w2b-prod               approvals and the change window sit here
+#   key vaults            kv-w2b-test, kv-w2b-prod         secrets are read during the job and never written to a variable group
+
+name: $(Date:yyyyMMdd).$(Rev:r)
+
+trigger:
+  branches:
+    include: [main]
+pr:
+  branches:
+    include: [main]
+
+variables:
+  pythonVersion: '3.12'
+  nodeVersion: '22.x'
+
+stages:
+  - stage: Check
+    displayName: Check the change
+    jobs:
+      - job: sap
+        displayName: ABAP and CDS
+        pool: {vmImage: ubuntu-latest}
+        steps:
+          - task: NodeTool@0
+            inputs: {versionSpec: $(nodeVersion)}
+          - script: npm ci && python3 tools/make_sidecars.py && npm test
+            workingDirectory: sap-s4hana
+            displayName: Lint and unit-test 108 ABAP and CDS files
+
+      - job: data
+        displayName: Pipeline, warehouse and measures
+        pool: {vmImage: ubuntu-latest}
+        services:
+          sql: sql
+        steps:
+          - task: UsePythonVersion@0
+            inputs: {versionSpec: $(pythonVersion)}
+          - script: pip install -r requirements.txt
+            displayName: Install
+          - script: make data
+            displayName: Build the data, run the ABAP and the Spark notebooks
+          - script: make test
+            displayName: Compare DAX, SQL Server, Spark and Datasphere
+            env:
+              MSSQL_PORT: '1433'
+              MSSQL_SA_PASSWORD: $(LOCAL_SQL_PASSWORD)
+          - task: PublishTestResults@2
+            condition: succeededOrFailed()
+            inputs: {testResultsFiles: build/tests.xml}
+
+      - job: build
+        displayName: Build what will be released
+        pool: {vmImage: ubuntu-latest}
+        steps:
+          - task: UseDotNet@2
+            inputs: {version: 8.x}
+          - script: dotnet run --project power-bi/tools/ModelBuilder -- check
+            displayName: Read the semantic model back with Microsoft's own library
+          - script: dotnet build microsoft-fabric/workspace/W2B_Warehouse.Warehouse/W2B_Warehouse.sqlproj --output $(Build.ArtifactStagingDirectory)/warehouse
+            displayName: Compile the warehouse for Fabric
+          - script: |
+              dotnet tool install --global Microsoft.PowerApps.CLI.Tool
+              pac solution pack --folder power-automate/solution --zipfile $(Build.ArtifactStagingDirectory)/WellheadToBoardroom_managed.zip --packagetype Managed
+            displayName: Pack the Power Automate solution
+          - publish: $(Build.ArtifactStagingDirectory)
+            artifact: release
+
+  - stage: Test
+    displayName: Release to test
+    dependsOn: Check
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - template: templates/release.yml
+        parameters: {environment: test, serviceConnection: sc-fabric-test}
+
+  - stage: Production
+    displayName: Release to production
+    dependsOn: Test
+    jobs:
+      - template: templates/release.yml   # waits for the UAT approval on the environment w2b-prod
+        parameters: {environment: prod, serviceConnection: sc-fabric-prod}
+
+resources:
+  containers:
+    - container: sql
+      image: mcr.microsoft.com/mssql/server:2022-latest
+      ports: ['1433:1433']
+      env:
+        ACCEPT_EULA: Y
+        MSSQL_SA_PASSWORD: $(LOCAL_SQL_PASSWORD)

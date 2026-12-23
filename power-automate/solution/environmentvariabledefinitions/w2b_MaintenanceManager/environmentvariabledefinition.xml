@@ -1,0 +1,12 @@
+<environmentvariabledefinition schemaname="w2b_MaintenanceManager">
+  <description default="Decides what happens with a late spare">
+    <label description="Decides what happens with a late spare" languagecode="1033" />
+  </description>
+  <displayname default="Maintenance manager">
+    <label description="Maintenance manager" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>1</isrequired>
+  <type>100000000</type>
+</environmentvariabledefinition>

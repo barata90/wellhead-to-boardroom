@@ -1,0 +1,12 @@
+<environmentvariabledefinition schemaname="w2b_SiteUrl">
+  <description default="SharePoint site with the log and decision lists">
+    <label description="SharePoint site with the log and decision lists" languagecode="1033" />
+  </description>
+  <displayname default="Site url">
+    <label description="Site url" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>1</isrequired>
+  <type>100000000</type>
+</environmentvariabledefinition>

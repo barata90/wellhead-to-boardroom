@@ -1,0 +1,64 @@
+# One release, the same steps in test and production. Only the environment name changes.
+parameters:
+  - {name: environment, type: string, values: [test, prod]}
+  - {name: serviceConnection, type: string}
+
+jobs:
+  - deployment: release
+    displayName: Release to ${{ parameters.environment }}
+    pool: {vmImage: ubuntu-latest}
+    environment: w2b-${{ parameters.environment }}
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+            - checkout: self
+            - task: AzureKeyVault@2
+              displayName: Read secrets for this job only
+              inputs:
+                azureSubscription: ${{ parameters.serviceConnection }}
+                KeyVaultName: kv-w2b-${{ parameters.environment }}
+                SecretsFilter: fabric-workspace-id,warehouse-endpoint,power-platform-url,power-platform-app-id,power-platform-tenant-id
+                RunAsPreJob: false
+
+            - task: AzureCLI@2
+              displayName: Publish lakehouse, notebooks, pipeline, semantic model and reports
+              inputs:
+                azureSubscription: ${{ parameters.serviceConnection }}
+                scriptType: bash
+                scriptLocation: inlineScript
+                inlineScript: |
+                  set -euo pipefail
+                  pip install --quiet fabric-cicd==1.6.0 azure-identity
+                  python microsoft-fabric/deploy.py --environment ${{ parameters.environment }} --workspace-id "$FABRIC_WORKSPACE_ID"
+              env:
+                FABRIC_WORKSPACE_ID: $(fabric-workspace-id)
+
+            - task: AzureCLI@2
+              displayName: Bring the warehouse to the compiled version
+              inputs:
+                azureSubscription: ${{ parameters.serviceConnection }}
+                scriptType: bash
+                scriptLocation: inlineScript
+                inlineScript: |
+                  set -euo pipefail
+                  dotnet tool install --global microsoft.sqlpackage
+                  token=$(az account get-access-token --resource https://database.windows.net/ --query accessToken --output tsv)
+                  # a change that would drop a table or lose rows stops here and needs a migration script
+                  sqlpackage /Action:Publish /SourceFile:"$(Pipeline.Workspace)/release/warehouse/W2B_Warehouse.dacpac" \
+                    /TargetServerName:"$WAREHOUSE_ENDPOINT" /TargetDatabaseName:W2B_Warehouse /AccessToken:"$token" \
+                    /p:BlockOnPossibleDataLoss=True /p:DropObjectsNotInSource=False
+              env:
+                WAREHOUSE_ENDPOINT: $(warehouse-endpoint)
+
+            - bash: |
+                set -euo pipefail
+                dotnet tool install --global Microsoft.PowerApps.CLI.Tool
+                pac auth create --environment "$URL" --applicationId "$APP_ID" --tenant "$TENANT_ID" --azureDevOpsFederated
+                pac solution import --path "$(Pipeline.Workspace)/release/WellheadToBoardroom_managed.zip" --settings-file power-automate/settings.${{ parameters.environment }}.json --activate-plugins --publish-changes
+              displayName: Import the Power Automate solution
+              env:
+                URL: $(power-platform-url)
+                APP_ID: $(power-platform-app-id)
+                TENANT_ID: $(power-platform-tenant-id)
+                SYSTEM_ACCESSTOKEN: $(System.AccessToken)

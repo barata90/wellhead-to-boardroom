@@ -1,0 +1,22 @@
+# data and pipeline
+numpy>=2.1
+pandas>=2.2,<3
+pyarrow>=17
+duckdb>=2.0
+pyyaml>=6
+pyspark==4.0.5
+delta-spark==4.0.1
+# deployment
+fabric-cicd==1.6.0
+azure-identity>=1.19
+# tests
+pytest>=8
+jsonschema>=4.23
+referencing>=0.35
+requests>=2.32
+pymssql>=2.3
+fakesnow==0.14.2
+sqlglot
+# figures
+matplotlib>=3.9
+seaborn>=0.13

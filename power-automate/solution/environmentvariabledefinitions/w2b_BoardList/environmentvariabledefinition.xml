@@ -1,0 +1,12 @@
+<environmentvariabledefinition schemaname="w2b_BoardList">
+  <description default="Receives the board pack">
+    <label description="Receives the board pack" languagecode="1033" />
+  </description>
+  <displayname default="Board list">
+    <label description="Board list" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>1</isrequired>
+  <type>100000000</type>
+</environmentvariabledefinition>

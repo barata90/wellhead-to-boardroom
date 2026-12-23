@@ -30,6 +30,17 @@ find_replace:
       prod: https://stw2bprod.dfs.core.windows.net
 
 key_value_replace:
+  # The semantic model is published from power-bi/, so its id is looked up in the target workspace.
+  - find_key: $.properties.activities[?(@.name=="Refresh semantic model")].typeProperties.datasetId
+    item_type: DataPipeline
+    replace_value:
+      test: $items.SemanticModel.Sambuk Upstream.$id
+      prod: $items.SemanticModel.Sambuk Upstream.$id
+  - find_key: $.properties.activities[?(@.name=="Refresh semantic model")].typeProperties.groupId
+    item_type: DataPipeline
+    replace_value:
+      test: $workspace.$id
+      prod: $workspace.$id
   # Connections belong to an environment. Development and test share nothing with production.
   - find_key: $.properties.activities[?(@.name=="Tell Power Automate it failed")].externalReferences.connection
     item_type: DataPipeline
@@ -46,5 +57,3 @@ key_value_replace:
     replace_value:
       test: false
       prod: true
-
-spark_pool: []

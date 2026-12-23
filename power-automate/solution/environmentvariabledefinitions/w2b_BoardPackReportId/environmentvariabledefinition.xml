@@ -1,0 +1,12 @@
+<environmentvariabledefinition schemaname="w2b_BoardPackReportId">
+  <description default="Paginated report Board pack">
+    <label description="Paginated report Board pack" languagecode="1033" />
+  </description>
+  <displayname default="Board pack report id">
+    <label description="Board pack report id" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>1</isrequired>
+  <type>100000000</type>
+</environmentvariabledefinition>

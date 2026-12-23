@@ -1,0 +1,12 @@
+<environmentvariabledefinition schemaname="w2b_ChiefFinancialOfficer">
+  <description default="Releases the board pack">
+    <label description="Releases the board pack" languagecode="1033" />
+  </description>
+  <displayname default="Chief financial officer">
+    <label description="Chief financial officer" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>1</isrequired>
+  <type>100000000</type>
+</environmentvariabledefinition>

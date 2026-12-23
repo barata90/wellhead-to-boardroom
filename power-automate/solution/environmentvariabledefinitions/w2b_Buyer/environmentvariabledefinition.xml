@@ -1,0 +1,12 @@
+<environmentvariabledefinition schemaname="w2b_Buyer">
+  <description default="Procurement mailbox for critical spares">
+    <label description="Procurement mailbox for critical spares" languagecode="1033" />
+  </description>
+  <displayname default="Buyer">
+    <label description="Buyer" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>1</isrequired>
+  <type>100000000</type>
+</environmentvariabledefinition>

@@ -211,7 +211,7 @@ deferment = (bronze("other_deferment_log")
              .join(tags, F.col("tag") == F.col("known_tag"), "left"))
 deferment = set_aside(deferment, F.col("equipment_id").isNull(), "deferment_log", "equipment tag does not exist", "EQUIPMENT_TAG")
 write_table(deferment.select(F.col("DEFER_DATE").alias("defer_date"), F.col("PLANT").alias("plant"), F.col("REASON").alias("reason"), "tag", "equipment_id",
-                             F.col("GAS_MMSCF").alias("gas_mmscf")), "silver.deferment")
+                             F.col("GAS_MMSCF").alias("gas_mmscf"), (F.col("tag") != F.col("EQUIPMENT_TAG")).alias("tag_repaired")), "silver.deferment")
 
 tickets = bronze("other_truck_tickets").dropDuplicates(["TICKET"])
 tickets = set_aside(tickets, F.abs(F.col("GROSS_T") - F.col("TARE_T") - F.col("NET_T")) > 0.011, "truck_tickets", "net weight does not equal gross minus tare", "TICKET")

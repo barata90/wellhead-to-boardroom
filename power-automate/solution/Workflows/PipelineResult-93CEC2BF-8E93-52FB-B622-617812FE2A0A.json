@@ -1,0 +1,416 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "w2b_sharepoint"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "w2b_outlook"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      },
+      "shared_teams": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "w2b_teams"
+        },
+        "api": {
+          "name": "shared_teams"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "w2b_SiteUrl": {
+          "defaultValue": "https://sambuk.sharepoint.com/sites/data-platform",
+          "type": "String",
+          "metadata": {
+            "schemaName": "w2b_SiteUrl",
+            "description": "SharePoint site with the log and decision lists"
+          }
+        },
+        "w2b_PlatformTeam": {
+          "defaultValue": "data-platform@sambuk.example",
+          "type": "String",
+          "metadata": {
+            "schemaName": "w2b_PlatformTeam",
+            "description": "Hears about every failure"
+          }
+        },
+        "w2b_PipelineKey": {
+          "defaultValue": "",
+          "type": "SecureString",
+          "metadata": {
+            "schemaName": "w2b_PipelineKey",
+            "description": "Shared key of the Fabric pipeline, stored in Azure Key Vault"
+          }
+        }
+      },
+      "triggers": {
+        "When_the_pipeline_reports": {
+          "type": "Request",
+          "kind": "Http",
+          "inputs": {
+            "triggerAuthenticationType": "All",
+            "schema": {
+              "type": "object",
+              "required": [
+                "runId",
+                "pipeline",
+                "status"
+              ],
+              "properties": {
+                "runId": {
+                  "type": "string"
+                },
+                "pipeline": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "startedAt": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "actions": {
+        "Is_the_key_right": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@triggerOutputs()?['headers']?['x-w2b-key']",
+                  "@parameters('w2b_PipelineKey')"
+                ]
+              },
+              {
+                "not": {
+                  "equals": [
+                    "@parameters('w2b_PipelineKey')",
+                    ""
+                  ]
+                }
+              }
+            ]
+          },
+          "runAfter": {},
+          "actions": {
+            "Say_thanks": {
+              "type": "Response",
+              "kind": "Http",
+              "inputs": {
+                "statusCode": 202
+              },
+              "runAfter": {}
+            }
+          },
+          "else": {
+            "actions": {
+              "Refuse": {
+                "type": "Response",
+                "kind": "Http",
+                "inputs": {
+                  "statusCode": 401
+                },
+                "runAfter": {}
+              },
+              "Stop": {
+                "type": "Terminate",
+                "inputs": {
+                  "runStatus": "Cancelled"
+                },
+                "runAfter": {
+                  "Refuse": [
+                    "Succeeded"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "Do_the_work": {
+          "type": "Scope",
+          "runAfter": {
+            "Is_the_key_right": [
+              "Succeeded"
+            ]
+          },
+          "actions": {
+            "Last_result": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "GetItems",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('w2b_SiteUrl')",
+                  "table": "Pipeline runs",
+                  "$filter": "Title eq '@{triggerBody()?['pipeline']}'",
+                  "$orderby": "Created desc",
+                  "$top": 1
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {}
+            },
+            "Write_down_the_result": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "PostItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('w2b_SiteUrl')",
+                  "table": "Pipeline runs",
+                  "item/Title": "@triggerBody()?['pipeline']",
+                  "item/Status": "@triggerBody()?['status']",
+                  "item/RunId": "@triggerBody()?['runId']",
+                  "item/Detail": "@triggerBody()?['detail']"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {
+                "Last_result": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Did_it_fail": {
+              "type": "If",
+              "expression": {
+                "equals": [
+                  "@triggerBody()?['status']",
+                  "Failed"
+                ]
+              },
+              "runAfter": {
+                "Write_down_the_result": [
+                  "Succeeded"
+                ]
+              },
+              "actions": {
+                "First_failure_in_a_row": {
+                  "type": "If",
+                  "expression": {
+                    "not": {
+                      "equals": [
+                        "@first(outputs('Last_result')?['body/value'])?['Status']",
+                        "Failed"
+                      ]
+                    }
+                  },
+                  "runAfter": {},
+                  "actions": {
+                    "Post_in_the_channel": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_teams",
+                          "operationId": "PostMessageToConversation",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+                        },
+                        "parameters": {
+                          "poster": "Flow bot",
+                          "location": "Channel",
+                          "body/recipient/groupId": "data-platform",
+                          "body/recipient/channelId": "incidents",
+                          "body/messageBody": "<b>@{triggerBody()?['pipeline']} failed.</b> @{triggerBody()?['detail']} Run @{triggerBody()?['runId']}"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      },
+                      "runAfter": {}
+                    },
+                    "Mail_the_platform_team": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_office365",
+                          "operationId": "SendEmailV2",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                        },
+                        "parameters": {
+                          "emailMessage/To": "@parameters('w2b_PlatformTeam')",
+                          "emailMessage/Subject": "@{triggerBody()?['pipeline']} failed",
+                          "emailMessage/Body": "<p>@{triggerBody()?['detail']}</p><p>Run @{triggerBody()?['runId']}, started @{triggerBody()?['startedAt']}. What to do: docs/runbook.md</p>",
+                          "emailMessage/Importance": "High"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      },
+                      "runAfter": {
+                        "Post_in_the_channel": [
+                          "Succeeded",
+                          "Failed",
+                          "TimedOut"
+                        ]
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  }
+                }
+              },
+              "else": {
+                "actions": {
+                  "Was_it_broken_before": {
+                    "type": "If",
+                    "expression": {
+                      "equals": [
+                        "@first(outputs('Last_result')?['body/value'])?['Status']",
+                        "Failed"
+                      ]
+                    },
+                    "runAfter": {},
+                    "actions": {
+                      "Say_it_works_again": {
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "host": {
+                            "connectionName": "shared_teams",
+                            "operationId": "PostMessageToConversation",
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+                          },
+                          "parameters": {
+                            "poster": "Flow bot",
+                            "location": "Channel",
+                            "body/recipient/groupId": "data-platform",
+                            "body/recipient/channelId": "incidents",
+                            "body/messageBody": "@{triggerBody()?['pipeline']} works again. The report is up to date."
+                          },
+                          "authentication": "@parameters('$authentication')"
+                        },
+                        "runAfter": {}
+                      }
+                    },
+                    "else": {
+                      "actions": {}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "When_something_fails": {
+          "type": "Scope",
+          "runAfter": {
+            "Do_the_work": [
+              "Failed",
+              "TimedOut",
+              "Skipped"
+            ]
+          },
+          "actions": {
+            "Failed_steps": {
+              "type": "Query",
+              "inputs": {
+                "from": "@result('Do_the_work')",
+                "where": "@or(equals(item()['status'],'Failed'),equals(item()['status'],'TimedOut'))"
+              },
+              "runAfter": {}
+            },
+            "Tell_the_platform_team": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_office365",
+                  "operationId": "SendEmailV2",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                },
+                "parameters": {
+                  "emailMessage/To": "@parameters('w2b_PlatformTeam')",
+                  "emailMessage/Subject": "Pipeline result failed at @{first(body('Failed_steps'))?['name']}",
+                  "emailMessage/Body": "<p>Step: @{first(body('Failed_steps'))?['name']}<br>Reason: @{coalesce(first(body('Failed_steps'))?['error']?['message'],'no message')}</p><p><a href=\"https://make.powerautomate.com/environments/@{workflow()['tags']['environmentName']}/flows/@{workflow()['name']}/runs/@{workflow()['run']['name']}\">Open the run</a></p>",
+                  "emailMessage/Importance": "High"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {
+                "Failed_steps": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Log_the_failure": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "PostItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('w2b_SiteUrl')",
+                  "table": "Flow log",
+                  "item/Title": "Pipeline result",
+                  "item/Status": "Failed",
+                  "item/Detail": "@coalesce(first(body('Failed_steps'))?['error']?['message'],'no message')",
+                  "item/Run": "@workflow()['run']['name']"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {
+                "Tell_the_platform_team": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut"
+                ]
+              }
+            },
+            "End_as_failed": {
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "W2B_FLOW_FAILED",
+                  "message": "@{coalesce(first(body('Failed_steps'))?['error']?['message'],'no message')}"
+                }
+              },
+              "runAfter": {
+                "Log_the_failure": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

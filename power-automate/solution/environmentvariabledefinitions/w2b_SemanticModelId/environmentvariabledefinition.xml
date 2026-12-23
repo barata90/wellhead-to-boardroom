@@ -1,0 +1,12 @@
+<environmentvariabledefinition schemaname="w2b_SemanticModelId">
+  <description default="Sambuk Upstream semantic model">
+    <label description="Sambuk Upstream semantic model" languagecode="1033" />
+  </description>
+  <displayname default="Semantic model id">
+    <label description="Semantic model id" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>1</isrequired>
+  <type>100000000</type>
+</environmentvariabledefinition>

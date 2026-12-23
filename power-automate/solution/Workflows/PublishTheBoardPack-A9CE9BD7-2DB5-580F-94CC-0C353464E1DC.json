@@ -1,0 +1,562 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_powerbi": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "w2b_powerbi"
+        },
+        "api": {
+          "name": "shared_powerbi"
+        }
+      },
+      "shared_sharepointonline": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "w2b_sharepoint"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "w2b_outlook"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      },
+      "shared_approvals": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "w2b_approvals"
+        },
+        "api": {
+          "name": "shared_approvals"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "w2b_WorkspaceId": {
+          "defaultValue": "00000000-0000-0000-0000-000000000000",
+          "type": "String",
+          "metadata": {
+            "schemaName": "w2b_WorkspaceId",
+            "description": "Fabric workspace of this environment"
+          }
+        },
+        "w2b_SemanticModelId": {
+          "defaultValue": "00000000-0000-0000-0000-000000000000",
+          "type": "String",
+          "metadata": {
+            "schemaName": "w2b_SemanticModelId",
+            "description": "Sambuk Upstream semantic model"
+          }
+        },
+        "w2b_BoardPackReportId": {
+          "defaultValue": "00000000-0000-0000-0000-000000000000",
+          "type": "String",
+          "metadata": {
+            "schemaName": "w2b_BoardPackReportId",
+            "description": "Paginated report Board pack"
+          }
+        },
+        "w2b_SiteUrl": {
+          "defaultValue": "https://sambuk.sharepoint.com/sites/data-platform",
+          "type": "String",
+          "metadata": {
+            "schemaName": "w2b_SiteUrl",
+            "description": "SharePoint site with the log and decision lists"
+          }
+        },
+        "w2b_PlatformTeam": {
+          "defaultValue": "data-platform@sambuk.example",
+          "type": "String",
+          "metadata": {
+            "schemaName": "w2b_PlatformTeam",
+            "description": "Hears about every failure"
+          }
+        },
+        "w2b_ChiefFinancialOfficer": {
+          "defaultValue": "cfo@sambuk.example",
+          "type": "String",
+          "metadata": {
+            "schemaName": "w2b_ChiefFinancialOfficer",
+            "description": "Releases the board pack"
+          }
+        },
+        "w2b_BoardList": {
+          "defaultValue": "board@sambuk.example",
+          "type": "String",
+          "metadata": {
+            "schemaName": "w2b_BoardList",
+            "description": "Receives the board pack"
+          }
+        }
+      },
+      "triggers": {
+        "Every_working_morning": {
+          "type": "Recurrence",
+          "recurrence": {
+            "frequency": "Week",
+            "interval": 1,
+            "timeZone": "Arabian Standard Time",
+            "schedule": {
+              "hours": [
+                "8"
+              ],
+              "minutes": [
+                0
+              ],
+              "weekDays": [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "Do_the_work": {
+          "type": "Scope",
+          "runAfter": {},
+          "actions": {
+            "Closing_calendar": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "GetItems",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('w2b_SiteUrl')",
+                  "table": "Closing calendar",
+                  "$filter": "PublishOn eq '@{formatDateTime(utcNow(),'yyyy-MM-dd')}'",
+                  "$top": 1
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {}
+            },
+            "Is_it_publication_day": {
+              "type": "If",
+              "expression": {
+                "greater": [
+                  "@length(outputs('Closing_calendar')?['body/value'])",
+                  0
+                ]
+              },
+              "runAfter": {
+                "Closing_calendar": [
+                  "Succeeded"
+                ]
+              },
+              "else": {
+                "actions": {}
+              },
+              "actions": {
+                "Ask_if_the_data_is_good": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_powerbi",
+                      "operationId": "ExecuteDatasetQuery",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_powerbi"
+                    },
+                    "parameters": {
+                      "groupid": "@parameters('w2b_WorkspaceId')",
+                      "datasetid": "@parameters('w2b_SemanticModelId')",
+                      "query/query": "EVALUATE ROW(\n    \"Blocked\", COUNTROWS(FILTER('Quality rule', 'Quality rule'[Status] = \"Blocked\")) + 0,\n    \"LastPosting\", FORMAT(MAX('Journal'[Posting date]), \"yyyy-mm-dd\")\n)"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {}
+                },
+                "Is_the_data_good": {
+                  "type": "If",
+                  "runAfter": {
+                    "Ask_if_the_data_is_good": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "and": [
+                      {
+                        "equals": [
+                          "@int(first(outputs('Ask_if_the_data_is_good')?['body/firstTableRows'])?['[Blocked]'])",
+                          0
+                        ]
+                      },
+                      {
+                        "greaterOrEquals": [
+                          "@first(outputs('Ask_if_the_data_is_good')?['body/firstTableRows'])?['[LastPosting]']",
+                          "@formatDateTime(addToTime(startOfMonth(utcNow()),-1,'Month'),'yyyy-MM-dd')"
+                        ]
+                      }
+                    ]
+                  },
+                  "else": {
+                    "actions": {
+                      "Say_why_nothing_is_sent": {
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "host": {
+                            "connectionName": "shared_office365",
+                            "operationId": "SendEmailV2",
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                          },
+                          "parameters": {
+                            "emailMessage/To": "@parameters('w2b_PlatformTeam')",
+                            "emailMessage/Subject": "Board pack held back",
+                            "emailMessage/Body": "<p>A blocking data check failed or last month is not in the ledger yet. The pack is not created. Correct the data and run this flow again.</p>",
+                            "emailMessage/Importance": "High"
+                          },
+                          "authentication": "@parameters('$authentication')"
+                        },
+                        "runAfter": {}
+                      },
+                      "Log_that_it_was_held": {
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "host": {
+                            "connectionName": "shared_sharepointonline",
+                            "operationId": "PostItem",
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                          },
+                          "parameters": {
+                            "dataset": "@parameters('w2b_SiteUrl')",
+                            "table": "Flow log",
+                            "item/Title": "Publish the board pack",
+                            "item/Status": "Held",
+                            "item/Detail": "Data not ready",
+                            "item/Run": "@workflow()['run']['name']"
+                          },
+                          "authentication": "@parameters('$authentication')"
+                        },
+                        "runAfter": {
+                          "Say_why_nothing_is_sent": [
+                            "Succeeded"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "actions": {
+                    "Create_the_PDF": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_powerbi",
+                          "operationId": "InitiateExportToFileForPaginatedReports",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_powerbi"
+                        },
+                        "parameters": {
+                          "groupid": "@parameters('w2b_WorkspaceId')",
+                          "reportid": "@parameters('w2b_BoardPackReportId')",
+                          "body/format": "PDF",
+                          "body/paginatedReportConfiguration/parameterValues": [
+                            {
+                              "name": "Month",
+                              "value": "@formatDateTime(addToTime(startOfMonth(utcNow()),-1,'Month'),'yyyy-MM-dd')"
+                            }
+                          ]
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      },
+                      "runAfter": {}
+                    },
+                    "Keep_a_draft": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_sharepointonline",
+                          "operationId": "CreateFile",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                        },
+                        "parameters": {
+                          "dataset": "@parameters('w2b_SiteUrl')",
+                          "folderPath": "/Board packs/Draft",
+                          "name": "Board pack @{formatDateTime(addToTime(startOfMonth(utcNow()),-1,'Month'),'yyyy-MM')}.pdf",
+                          "body": "@body('Create_the_PDF')"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      },
+                      "runAfter": {
+                        "Create_the_PDF": [
+                          "Succeeded"
+                        ]
+                      }
+                    },
+                    "Ask_the_CFO": {
+                      "type": "OpenApiConnectionWebhook",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_approvals",
+                          "operationId": "StartAndWaitForAnApproval",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_approvals"
+                        },
+                        "parameters": {
+                          "approvalType": "Basic",
+                          "WebhookApprovalCreationInput/title": "Board pack @{formatDateTime(addToTime(startOfMonth(utcNow()),-1,'Month'),'yyyy-MM')}",
+                          "WebhookApprovalCreationInput/assignedTo": "@parameters('w2b_ChiefFinancialOfficer')",
+                          "WebhookApprovalCreationInput/details": "Approve to send it to the board. A rejection goes back to the platform team with your comment.",
+                          "WebhookApprovalCreationInput/itemLink": "@outputs('Keep_a_draft')?['body/{Link}']",
+                          "WebhookApprovalCreationInput/enableNotifications": true
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      },
+                      "runAfter": {
+                        "Keep_a_draft": [
+                          "Succeeded"
+                        ]
+                      },
+                      "limit": {
+                        "timeout": "P5D"
+                      }
+                    },
+                    "Did_the_CFO_approve": {
+                      "type": "If",
+                      "expression": {
+                        "equals": [
+                          "@outputs('Ask_the_CFO')?['body/outcome']",
+                          "Approve"
+                        ]
+                      },
+                      "runAfter": {
+                        "Ask_the_CFO": [
+                          "Succeeded"
+                        ]
+                      },
+                      "actions": {
+                        "Send_it_to_the_board": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "connectionName": "shared_office365",
+                              "operationId": "SendEmailV2",
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                            },
+                            "parameters": {
+                              "emailMessage/To": "@parameters('w2b_BoardList')",
+                              "emailMessage/Subject": "Board pack @{formatDateTime(addToTime(startOfMonth(utcNow()),-1,'Month'),'yyyy-MM')}",
+                              "emailMessage/Body": "<p>The board pack of last month is attached. Every figure was checked against the SAP ledger before it was created.</p>",
+                              "emailMessage/Importance": "Normal",
+                              "emailMessage/Attachments": [
+                                {
+                                  "Name": "Board pack @{formatDateTime(addToTime(startOfMonth(utcNow()),-1,'Month'),'yyyy-MM')}.pdf",
+                                  "ContentBytes": "@body('Create_the_PDF')"
+                                }
+                              ]
+                            },
+                            "authentication": "@parameters('$authentication')"
+                          },
+                          "runAfter": {}
+                        },
+                        "Keep_the_final_version": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "connectionName": "shared_sharepointonline",
+                              "operationId": "CreateFile",
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                            },
+                            "parameters": {
+                              "dataset": "@parameters('w2b_SiteUrl')",
+                              "folderPath": "/Board packs/Sent",
+                              "name": "Board pack @{formatDateTime(addToTime(startOfMonth(utcNow()),-1,'Month'),'yyyy-MM')}.pdf",
+                              "body": "@body('Create_the_PDF')"
+                            },
+                            "authentication": "@parameters('$authentication')"
+                          },
+                          "runAfter": {
+                            "Send_it_to_the_board": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Log_that_it_was_sent": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "connectionName": "shared_sharepointonline",
+                              "operationId": "PostItem",
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                            },
+                            "parameters": {
+                              "dataset": "@parameters('w2b_SiteUrl')",
+                              "table": "Flow log",
+                              "item/Title": "Publish the board pack",
+                              "item/Status": "Sent",
+                              "item/Detail": "Board pack @{formatDateTime(addToTime(startOfMonth(utcNow()),-1,'Month'),'yyyy-MM')}.pdf",
+                              "item/Run": "@workflow()['run']['name']"
+                            },
+                            "authentication": "@parameters('$authentication')"
+                          },
+                          "runAfter": {
+                            "Keep_the_final_version": [
+                              "Succeeded"
+                            ]
+                          }
+                        }
+                      },
+                      "else": {
+                        "actions": {
+                          "Return_it_with_the_comment": {
+                            "type": "OpenApiConnection",
+                            "inputs": {
+                              "host": {
+                                "connectionName": "shared_office365",
+                                "operationId": "SendEmailV2",
+                                "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                              },
+                              "parameters": {
+                                "emailMessage/To": "@parameters('w2b_PlatformTeam')",
+                                "emailMessage/Subject": "Board pack rejected",
+                                "emailMessage/Body": "<p>@{first(outputs('Ask_the_CFO')?['body/responses'])?['comments']}</p>",
+                                "emailMessage/Importance": "Normal"
+                              },
+                              "authentication": "@parameters('$authentication')"
+                            },
+                            "runAfter": {}
+                          },
+                          "Log_that_it_was_rejected": {
+                            "type": "OpenApiConnection",
+                            "inputs": {
+                              "host": {
+                                "connectionName": "shared_sharepointonline",
+                                "operationId": "PostItem",
+                                "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                              },
+                              "parameters": {
+                                "dataset": "@parameters('w2b_SiteUrl')",
+                                "table": "Flow log",
+                                "item/Title": "Publish the board pack",
+                                "item/Status": "Rejected",
+                                "item/Detail": "@first(outputs('Ask_the_CFO')?['body/responses'])?['comments']",
+                                "item/Run": "@workflow()['run']['name']"
+                              },
+                              "authentication": "@parameters('$authentication')"
+                            },
+                            "runAfter": {
+                              "Return_it_with_the_comment": [
+                                "Succeeded"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "When_something_fails": {
+          "type": "Scope",
+          "runAfter": {
+            "Do_the_work": [
+              "Failed",
+              "TimedOut",
+              "Skipped"
+            ]
+          },
+          "actions": {
+            "Failed_steps": {
+              "type": "Query",
+              "inputs": {
+                "from": "@result('Do_the_work')",
+                "where": "@or(equals(item()['status'],'Failed'),equals(item()['status'],'TimedOut'))"
+              },
+              "runAfter": {}
+            },
+            "Tell_the_platform_team": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_office365",
+                  "operationId": "SendEmailV2",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                },
+                "parameters": {
+                  "emailMessage/To": "@parameters('w2b_PlatformTeam')",
+                  "emailMessage/Subject": "Publish the board pack failed at @{first(body('Failed_steps'))?['name']}",
+                  "emailMessage/Body": "<p>Step: @{first(body('Failed_steps'))?['name']}<br>Reason: @{coalesce(first(body('Failed_steps'))?['error']?['message'],'no message')}</p><p><a href=\"https://make.powerautomate.com/environments/@{workflow()['tags']['environmentName']}/flows/@{workflow()['name']}/runs/@{workflow()['run']['name']}\">Open the run</a></p>",
+                  "emailMessage/Importance": "High"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {
+                "Failed_steps": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Log_the_failure": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "PostItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('w2b_SiteUrl')",
+                  "table": "Flow log",
+                  "item/Title": "Publish the board pack",
+                  "item/Status": "Failed",
+                  "item/Detail": "@coalesce(first(body('Failed_steps'))?['error']?['message'],'no message')",
+                  "item/Run": "@workflow()['run']['name']"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {
+                "Tell_the_platform_team": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut"
+                ]
+              }
+            },
+            "End_as_failed": {
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "W2B_FLOW_FAILED",
+                  "message": "@{coalesce(first(body('Failed_steps'))?['error']?['message'],'no message')}"
+                }
+              },
+              "runAfter": {
+                "Log_the_failure": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

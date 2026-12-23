@@ -1,0 +1,13 @@
+<environmentvariabledefinition schemaname="w2b_PipelineKey">
+  <description default="Shared key of the Fabric pipeline, stored in Azure Key Vault">
+    <label description="Shared key of the Fabric pipeline, stored in Azure Key Vault" languagecode="1033" />
+  </description>
+  <displayname default="Pipeline key">
+    <label description="Pipeline key" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>1</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000005</type>
+</environmentvariabledefinition>

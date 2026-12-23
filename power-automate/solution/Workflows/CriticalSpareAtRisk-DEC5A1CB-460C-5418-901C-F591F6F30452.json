@@ -1,0 +1,525 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_powerbi": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "w2b_powerbi"
+        },
+        "api": {
+          "name": "shared_powerbi"
+        }
+      },
+      "shared_sharepointonline": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "w2b_sharepoint"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "w2b_outlook"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      },
+      "shared_approvals": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "w2b_approvals"
+        },
+        "api": {
+          "name": "shared_approvals"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "w2b_WorkspaceId": {
+          "defaultValue": "00000000-0000-0000-0000-000000000000",
+          "type": "String",
+          "metadata": {
+            "schemaName": "w2b_WorkspaceId",
+            "description": "Fabric workspace of this environment"
+          }
+        },
+        "w2b_SemanticModelId": {
+          "defaultValue": "00000000-0000-0000-0000-000000000000",
+          "type": "String",
+          "metadata": {
+            "schemaName": "w2b_SemanticModelId",
+            "description": "Sambuk Upstream semantic model"
+          }
+        },
+        "w2b_SiteUrl": {
+          "defaultValue": "https://sambuk.sharepoint.com/sites/data-platform",
+          "type": "String",
+          "metadata": {
+            "schemaName": "w2b_SiteUrl",
+            "description": "SharePoint site with the log and decision lists"
+          }
+        },
+        "w2b_PlatformTeam": {
+          "defaultValue": "data-platform@sambuk.example",
+          "type": "String",
+          "metadata": {
+            "schemaName": "w2b_PlatformTeam",
+            "description": "Hears about every failure"
+          }
+        },
+        "w2b_Buyer": {
+          "defaultValue": "critical.spares@sambuk.example",
+          "type": "String",
+          "metadata": {
+            "schemaName": "w2b_Buyer",
+            "description": "Procurement mailbox for critical spares"
+          }
+        },
+        "w2b_MaintenanceManager": {
+          "defaultValue": "maintenance.manager@sambuk.example",
+          "type": "String",
+          "metadata": {
+            "schemaName": "w2b_MaintenanceManager",
+            "description": "Decides what happens with a late spare"
+          }
+        },
+        "w2b_OperationsManager": {
+          "defaultValue": "operations.manager@sambuk.example",
+          "type": "String",
+          "metadata": {
+            "schemaName": "w2b_OperationsManager",
+            "description": "Gets the decision when nobody answers in time"
+          }
+        }
+      },
+      "triggers": {
+        "Every_morning": {
+          "type": "Recurrence",
+          "recurrence": {
+            "frequency": "Day",
+            "interval": 1,
+            "timeZone": "Arabian Standard Time",
+            "schedule": {
+              "hours": [
+                "7"
+              ],
+              "minutes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "Do_the_work": {
+          "type": "Scope",
+          "runAfter": {},
+          "actions": {
+            "Ask_the_semantic_model": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_powerbi",
+                  "operationId": "ExecuteDatasetQuery",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_powerbi"
+                },
+                "parameters": {
+                  "groupid": "@parameters('w2b_WorkspaceId')",
+                  "datasetid": "@parameters('w2b_SemanticModelId')",
+                  "query/query": "EVALUATE\nSELECTCOLUMNS(\n    FILTER('Spare risk', 'Spare risk'[Chance on time] < 0.5),\n    \"PO\", 'Spare risk'[PO no] & \"/\" & 'Spare risk'[PO item],\n    \"Material\", RELATED('Material'[Material]),\n    \"Supplier\", RELATED('Supplier'[Supplier]),\n    \"NeedBy\", FORMAT('Spare risk'[Need-by date], \"d mmm yyyy\"),\n    \"Chance\", FORMAT('Spare risk'[Chance on time], \"0%\")\n)\nORDER BY [Chance]"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {}
+            },
+            "Decisions_so_far": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "GetItems",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('w2b_SiteUrl')",
+                  "table": "Spare decisions",
+                  "$filter": "Modified ge '@{addDays(utcNow(),-14)}'",
+                  "$top": 500
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {}
+            },
+            "Orders_already_asked": {
+              "type": "Select",
+              "inputs": {
+                "from": "@outputs('Decisions_so_far')?['body/value']",
+                "select": "@item()?['Title']"
+              },
+              "runAfter": {
+                "Decisions_so_far": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "New_risks": {
+              "type": "Query",
+              "inputs": {
+                "from": "@outputs('Ask_the_semantic_model')?['body/firstTableRows']",
+                "where": "@not(contains(body('Orders_already_asked'),item()?['[PO]']))"
+              },
+              "runAfter": {
+                "Ask_the_semantic_model": [
+                  "Succeeded"
+                ],
+                "Orders_already_asked": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "For_each_new_risk": {
+              "type": "Foreach",
+              "foreach": "@body('New_risks')",
+              "runAfter": {
+                "New_risks": [
+                  "Succeeded"
+                ]
+              },
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 5
+                }
+              },
+              "actions": {
+                "Log_the_question": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "PostItem",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                    },
+                    "parameters": {
+                      "dataset": "@parameters('w2b_SiteUrl')",
+                      "table": "Spare decisions",
+                      "item/Title": "@items('For_each_new_risk')?['[PO]']",
+                      "item/Material": "@items('For_each_new_risk')?['[Material]']",
+                      "item/Status": "Waiting"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {}
+                },
+                "Ask_for_a_decision": {
+                  "type": "OpenApiConnectionWebhook",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_approvals",
+                      "operationId": "StartAndWaitForAnApproval",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_approvals"
+                    },
+                    "parameters": {
+                      "approvalType": "CustomResponse",
+                      "WebhookApprovalCreationInput/responseOptions": [
+                        "Expedite the order",
+                        "Use a second source",
+                        "Accept the risk"
+                      ],
+                      "WebhookApprovalCreationInput/title": "@{items('For_each_new_risk')?['[Material]']} may arrive too late",
+                      "WebhookApprovalCreationInput/assignedTo": "@parameters('w2b_MaintenanceManager')",
+                      "WebhookApprovalCreationInput/details": "Order @{items('For_each_new_risk')?['[PO]']} from @{items('For_each_new_risk')?['[Supplier]']} is needed by @{items('For_each_new_risk')?['[NeedBy]']}. The chance that it arrives in time is @{items('For_each_new_risk')?['[Chance]']}, judging by this supplier's earlier orders.",
+                      "WebhookApprovalCreationInput/enableNotifications": true
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {
+                    "Log_the_question": [
+                      "Succeeded"
+                    ]
+                  },
+                  "limit": {
+                    "timeout": "P2D"
+                  }
+                },
+                "What_was_decided": {
+                  "type": "Switch",
+                  "expression": "@outputs('Ask_for_a_decision')?['body/outcome']",
+                  "runAfter": {
+                    "Ask_for_a_decision": [
+                      "Succeeded"
+                    ]
+                  },
+                  "cases": {
+                    "Expedite": {
+                      "case": "Expedite the order",
+                      "actions": {
+                        "Ask_the_buyer_to_expedite": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "connectionName": "shared_office365",
+                              "operationId": "SendEmailV2",
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                            },
+                            "parameters": {
+                              "emailMessage/To": "@parameters('w2b_Buyer')",
+                              "emailMessage/Subject": "Expedite order @{items('For_each_new_risk')?['[PO]']}",
+                              "emailMessage/Body": "<p>@{items('For_each_new_risk')?['[Material]']}, needed by @{items('For_each_new_risk')?['[NeedBy]']}.</p><p>@{first(outputs('Ask_for_a_decision')?['body/responses'])?['comments']}</p>",
+                              "emailMessage/Importance": "Normal"
+                            },
+                            "authentication": "@parameters('$authentication')"
+                          },
+                          "runAfter": {}
+                        }
+                      }
+                    },
+                    "Second_source": {
+                      "case": "Use a second source",
+                      "actions": {
+                        "Ask_the_buyer_for_a_second_source": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "connectionName": "shared_office365",
+                              "operationId": "SendEmailV2",
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                            },
+                            "parameters": {
+                              "emailMessage/To": "@parameters('w2b_Buyer')",
+                              "emailMessage/Subject": "Find a second source for order @{items('For_each_new_risk')?['[PO]']}",
+                              "emailMessage/Body": "<p>@{items('For_each_new_risk')?['[Material]']}, needed by @{items('For_each_new_risk')?['[NeedBy]']}.</p><p>@{first(outputs('Ask_for_a_decision')?['body/responses'])?['comments']}</p>",
+                              "emailMessage/Importance": "Normal"
+                            },
+                            "authentication": "@parameters('$authentication')"
+                          },
+                          "runAfter": {}
+                        }
+                      }
+                    }
+                  },
+                  "default": {
+                    "actions": {}
+                  }
+                },
+                "Record_the_decision": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "PatchItem",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                    },
+                    "parameters": {
+                      "dataset": "@parameters('w2b_SiteUrl')",
+                      "table": "Spare decisions",
+                      "id": "@outputs('Log_the_question')?['body/ID']",
+                      "item/Status": "@outputs('Ask_for_a_decision')?['body/outcome']",
+                      "item/DecidedBy": "@first(outputs('Ask_for_a_decision')?['body/responses'])?['responder']?['displayName']",
+                      "item/Comment": "@first(outputs('Ask_for_a_decision')?['body/responses'])?['comments']"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {
+                    "What_was_decided": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Nobody_answered": {
+                  "type": "Scope",
+                  "runAfter": {
+                    "Ask_for_a_decision": [
+                      "TimedOut"
+                    ]
+                  },
+                  "actions": {
+                    "Tell_the_operations_manager": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_office365",
+                          "operationId": "SendEmailV2",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                        },
+                        "parameters": {
+                          "emailMessage/To": "@parameters('w2b_OperationsManager')",
+                          "emailMessage/Subject": "No decision yet: @{items('For_each_new_risk')?['[Material]']}",
+                          "emailMessage/Body": "<p>Order @{items('For_each_new_risk')?['[PO]']} is needed by @{items('For_each_new_risk')?['[NeedBy]']} and will probably be late. Maintenance was asked two days ago.</p>",
+                          "emailMessage/Importance": "High"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      },
+                      "runAfter": {}
+                    },
+                    "Mark_as_escalated": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_sharepointonline",
+                          "operationId": "PatchItem",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                        },
+                        "parameters": {
+                          "dataset": "@parameters('w2b_SiteUrl')",
+                          "table": "Spare decisions",
+                          "id": "@outputs('Log_the_question')?['body/ID']",
+                          "item/Status": "Escalated"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      },
+                      "runAfter": {
+                        "Tell_the_operations_manager": [
+                          "Succeeded"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "Answered_or_escalated": {
+                  "type": "Compose",
+                  "inputs": "done",
+                  "runAfter": {
+                    "Record_the_decision": [
+                      "Succeeded",
+                      "Skipped"
+                    ],
+                    "Nobody_answered": [
+                      "Succeeded",
+                      "Skipped"
+                    ]
+                  }
+                }
+              }
+            },
+            "Log_the_run": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "PostItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('w2b_SiteUrl')",
+                  "table": "Flow log",
+                  "item/Title": "Critical spare at risk",
+                  "item/Status": "Succeeded",
+                  "item/Detail": "@{length(body('New_risks'))} new, @{length(outputs('Ask_the_semantic_model')?['body/firstTableRows'])} at risk",
+                  "item/Run": "@workflow()['run']['name']"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {
+                "For_each_new_risk": [
+                  "Succeeded"
+                ]
+              }
+            }
+          }
+        },
+        "When_something_fails": {
+          "type": "Scope",
+          "runAfter": {
+            "Do_the_work": [
+              "Failed",
+              "TimedOut",
+              "Skipped"
+            ]
+          },
+          "actions": {
+            "Failed_steps": {
+              "type": "Query",
+              "inputs": {
+                "from": "@result('Do_the_work')",
+                "where": "@or(equals(item()['status'],'Failed'),equals(item()['status'],'TimedOut'))"
+              },
+              "runAfter": {}
+            },
+            "Tell_the_platform_team": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_office365",
+                  "operationId": "SendEmailV2",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                },
+                "parameters": {
+                  "emailMessage/To": "@parameters('w2b_PlatformTeam')",
+                  "emailMessage/Subject": "Critical spare at risk failed at @{first(body('Failed_steps'))?['name']}",
+                  "emailMessage/Body": "<p>Step: @{first(body('Failed_steps'))?['name']}<br>Reason: @{coalesce(first(body('Failed_steps'))?['error']?['message'],'no message')}</p><p><a href=\"https://make.powerautomate.com/environments/@{workflow()['tags']['environmentName']}/flows/@{workflow()['name']}/runs/@{workflow()['run']['name']}\">Open the run</a></p>",
+                  "emailMessage/Importance": "High"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {
+                "Failed_steps": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Log_the_failure": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "PostItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "@parameters('w2b_SiteUrl')",
+                  "table": "Flow log",
+                  "item/Title": "Critical spare at risk",
+                  "item/Status": "Failed",
+                  "item/Detail": "@coalesce(first(body('Failed_steps'))?['error']?['message'],'no message')",
+                  "item/Run": "@workflow()['run']['name']"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {
+                "Tell_the_platform_team": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut"
+                ]
+              }
+            },
+            "End_as_failed": {
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "W2B_FLOW_FAILED",
+                  "message": "@{coalesce(first(body('Failed_steps'))?['error']?['message'],'no message')}"
+                }
+              },
+              "runAfter": {
+                "Log_the_failure": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

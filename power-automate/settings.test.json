@@ -1,0 +1,17 @@
+{
+  "EnvironmentVariables": [
+    {"SchemaName": "w2b_WorkspaceId", "Value": ""},
+    {"SchemaName": "w2b_SemanticModelId", "Value": ""},
+    {"SchemaName": "w2b_BoardPackReportId", "Value": ""},
+    {"SchemaName": "w2b_SiteUrl", "Value": "https://sambuk.sharepoint.com/sites/data-platform-test"},
+    {"SchemaName": "w2b_PlatformTeam", "Value": "data-platform-test@sambuk.example"},
+    {"SchemaName": "w2b_PipelineKey", "Value": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-w2b-test/providers/Microsoft.KeyVault/vaults/kv-w2b-test/secrets/pipeline-key"}
+  ],
+  "ConnectionReferences": [
+    {"LogicalName": "w2b_powerbi", "ConnectionId": "", "ConnectorId": "/providers/Microsoft.PowerApps/apis/shared_powerbi"},
+    {"LogicalName": "w2b_sharepoint", "ConnectionId": "", "ConnectorId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"},
+    {"LogicalName": "w2b_outlook", "ConnectionId": "", "ConnectorId": "/providers/Microsoft.PowerApps/apis/shared_office365"},
+    {"LogicalName": "w2b_approvals", "ConnectionId": "", "ConnectorId": "/providers/Microsoft.PowerApps/apis/shared_approvals"},
+    {"LogicalName": "w2b_teams", "ConnectionId": "", "ConnectorId": "/providers/Microsoft.PowerApps/apis/shared_teams"}
+  ]
+}

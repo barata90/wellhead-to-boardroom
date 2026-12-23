@@ -1,0 +1,7 @@
+# What changes per environment for the semantic model and the reports. Read by fabric-cicd.
+find_replace:
+  - find_value: dev-endpoint.datawarehouse.fabric.microsoft.com
+    item_type: [SemanticModel, PaginatedReport]
+    replace_value:
+      test: $items.Warehouse.W2B_Warehouse.$sqlendpoint
+      prod: $items.Warehouse.W2B_Warehouse.$sqlendpoint

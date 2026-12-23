@@ -1,0 +1,12 @@
+<environmentvariabledefinition schemaname="w2b_OperationsManager">
+  <description default="Gets the decision when nobody answers in time">
+    <label description="Gets the decision when nobody answers in time" languagecode="1033" />
+  </description>
+  <displayname default="Operations manager">
+    <label description="Operations manager" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>1</isrequired>
+  <type>100000000</type>
+</environmentvariabledefinition>
