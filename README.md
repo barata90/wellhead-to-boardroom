@@ -26,6 +26,8 @@ It is a work sample for a data analyst role on SAP S/4HANA, SAP Datasphere, Micr
 
 ## How far it was tested
 
+[![checks](https://github.com/barata90/wellhead-to-boardroom/actions/workflows/checks.yml/badge.svg)](https://github.com/barata90/wellhead-to-boardroom/actions/workflows/checks.yml)
+
 | Part | Check | Result |
 |---|---|---|
 | Measures | DAX in one engine against SQL in two others | 2,986 values, no difference |
@@ -39,6 +41,8 @@ It is a work sample for a data analyst role on SAP S/4HANA, SAP Datasphere, Micr
 | Datasphere view | compared with the Fabric model | the same 9,317 order lines |
 | Flows | packed with Microsoft's CLI, run in a simulator | 19 tests pass |
 | Delivery forecast | 631 past forecasts, each with only what was known that day | right in 77% of cases, 63% of late orders caught |
+
+At every push GitHub generates the data again on a new machine, runs the notebooks and the tests, and stops if a committed number differs from its own. Two things are not repeated there: the second run on Spark 3.5, and the DAX engine. NusaBI's source is private, so its results are committed as a file.
 
 The tests found real faults, and the fixes are in the history. Orders promised for next year had disappeared from every report, because the calendar ended too early. A month without production showed a unit cost. An approval that timed out marked the whole flow as failed.
 
