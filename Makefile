@@ -27,6 +27,7 @@ evidence:
 	$(PY) -m w2b.story
 	$(PY) -m w2b.trace
 	$(PY) -m w2b.figures
+	$(PY) -m w2b.site_data
 
 data: abap generate
 	$(PY) -m w2b.land

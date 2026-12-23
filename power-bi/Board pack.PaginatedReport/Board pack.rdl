@@ -92,7 +92,7 @@ WHERE s.site_id &lt;&gt; 'HQO' AND k.kpi IN ('Produced boe', 'Lifting cost per b
     <DataSet Name="Spares">
       <Query>
         <DataSourceName>W2B_Warehouse</DataSourceName>
-        <CommandText>SELECT TOP 12 m.material, s.supplier, r.po_no, r.need_by_date, r.chance_on_time
+        <CommandText>SELECT TOP 12 m.material, s.supplier, r.po_no, r.need_by_date, r.chance_on_time, r.as_of AS seen_on_date
 FROM gold.fact_spare_risk r
 JOIN gold.dim_material m ON m.material_id = r.material_id
 JOIN gold.dim_supplier s ON s.supplier_id = r.supplier_id
@@ -113,6 +113,9 @@ ORDER BY r.chance_on_time, r.need_by_date</CommandText>
         </Field>
         <Field Name="chance_on_time">
           <DataField>chance_on_time</DataField>
+        </Field>
+        <Field Name="seen_on_date">
+          <DataField>seen_on_date</DataField>
         </Field>
       </Fields>
     </DataSet>
@@ -1058,7 +1061,7 @@ FROM gold.fact_quality_result</CommandText>
                   <Paragraph>
                     <TextRuns>
                       <TextRun>
-                        <Value>Critical spares most likely to arrive too late</Value>
+                        <Value>="Critical spares most likely to arrive too late, as of " &amp; Format(First(Fields!seen_on_date.Value, "Spares"), "d MMM yyyy")</Value>
                         <Style>
                           <FontFamily>Arial</FontFamily>
                           <FontSize>13pt</FontSize>

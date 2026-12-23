@@ -1,0 +1,16 @@
+cost_center,cost_center_name
+100010,Finance and accounting
+100020,Procurement
+100030,Human resources
+100040,Digital and IT
+100050,Executive office
+210010,Gas operations
+210020,Mechanical maintenance
+210030,Instrument and electrical
+210040,Utilities and power
+210050,LPG loading and logistics
+210060,HSE Hazm
+310010,Field operations
+310020,Field maintenance
+310030,Field logistics
+310040,HSE Rimal

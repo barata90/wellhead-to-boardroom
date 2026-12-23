@@ -14,6 +14,7 @@ from types import SimpleNamespace
 import duckdb
 import numpy as np
 import pandas as pd
+from scipy.stats import chi2, poisson
 
 from w2b import measures
 from w2b.contract import ROOT, load
@@ -138,10 +139,26 @@ def build() -> dict:
         "stated_accuracy_pct": .35, "other_flags": int(one("SELECT COUNT(DISTINCT meter) FROM gold.fact_meter_balance WHERE is_flagged AND meter <> 'FT-2108'")[0]),
         "daily": [[d.strftime("%Y-%m-%d"), round(t, 1), round(e, 1), round(max(a, b), 2)] for d, t, e, a, b in zip(m.read_date, m.tonnes, m.estimate, m.cusum_low, m.cusum_high) if "2026-06-01" <= str(d.date()) <= "2026-10-15"]}
 
+    # ---- was March bad luck? ------------------------------------------------------------------------------
+    # A count of rare events moves by chance. The band holds 95 of 100 months if nothing changes: a Poisson count
+    # at the rate of the fourteen months before the outage, for the hours that were worked in each month.
+    s = many("""SELECT strftime(month_start, '%Y-%m') AS month, h.hours, COALESCE(e.near, 0) AS near, COALESCE(e.injuries, 0) AS injuries
+                FROM (SELECT month_start, SUM(hours) AS hours FROM gold.fact_exposure_hours GROUP BY 1) h
+                LEFT JOIN (SELECT date_trunc('month', date) AS month_start, COUNT(*) FILTER (event_type = 'Near miss') AS near, COUNT(*) FILTER (is_recordable) AS injuries
+                           FROM gold.fact_safety_event GROUP BY 1) e USING (month_start) ORDER BY 1""")
+    earlier, march, year = s[s.month < "2026-03"], s[s.month == "2026-03"].iloc[0], s[(s.month > "2025-03") & (s.month <= "2026-03")]
+    rate = earlier.near.sum() / earlier.hours.sum()
+    expected, per_million = rate * s.hours, 1e6 / s.hours
+    injuries, hours = int(year.injuries.sum()), float(year.hours.sum()) / 1e6
+    out["safety"] = {
+        "usual_rate": float(rate * 1e6), "march": int(march.near), "march_expected": float(rate * march.hours), "chance": float(poisson.sf(march.near - 1, rate * march.hours)),
+        "injuries_in_march": int(march.injuries), "injuries_in_a_year": injuries, "trir_interval": [float(chi2.ppf(.025, 2 * injuries) / 2 / hours), float(chi2.ppf(.975, 2 * injuries + 2) / 2 / hours)],
+        "months": [[m, int(n), round(float(n * k), 2), round(float(a * k), 2), round(float(b * k), 2)] for m, n, k, a, b in zip(s.month, s.near, per_million, poisson.ppf(.025, expected), poisson.ppf(.975, expected))]}
+
     # ---- the pipeline ------------------------------------------------------------------------------------
     rows = one("SELECT SUM(row_count) FROM ops.ingest_log")[0]
     out["pipeline"] = {
-        "rows_landed": int(rows), "journal_lines": one("SELECT COUNT(*) FROM gold.fact_journal")[0], "entities": one("SELECT COUNT(*) FROM ops.ingest_log")[0],
+        "as_of": str(one("SELECT MAX(posting_date) FROM gold.fact_journal")[0])[:10], "rows_landed": int(rows), "journal_lines": one("SELECT COUNT(*) FROM gold.fact_journal")[0], "entities": one("SELECT COUNT(*) FROM ops.ingest_log")[0],
         "rules": one("SELECT COUNT(*) FROM gold.fact_quality_result")[0], "rules_passed": one("SELECT COUNT(*) FROM gold.fact_quality_result WHERE status = 'Pass'")[0],
         "warnings": one("SELECT COUNT(*) FROM gold.fact_quality_result WHERE status = 'Warning'")[0],
         "sap_comparisons": one("SELECT COUNT(*) FROM ops.reconciliation")[0], "sap_differences": one("SELECT COUNT(*) FROM ops.reconciliation WHERE row_difference <> 0 OR debit_difference <> 0")[0],
@@ -150,10 +167,22 @@ def build() -> dict:
     return out
 
 
+def plain(value):
+    """Python types only, and floats to nine digits: the last bits of a sum depend on the order of the additions."""
+    if isinstance(value, dict):
+        return {k: plain(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [plain(v) for v in value]
+    value = value.item() if hasattr(value, "item") else value
+    if isinstance(value, float):
+        return float(f"{value:.9g}")
+    return value if value is None or isinstance(value, (str, int, bool)) else str(value)
+
+
 def main() -> None:
-    story = build()
+    story = plain(build())
     path = ROOT / "evidence" / "story.json"
-    path.write_text(json.dumps(story, indent=1, default=lambda v: v.item() if hasattr(v, "item") else str(v)) + "\n")
+    path.write_text(json.dumps(story, indent=1) + "\n")
     s = story
     print(f"seal {s['part']['value_usd']:,.0f} USD, {s['part']['days_late']} days late; waiting {s['cost']['waiting_days']} of {s['cost']['outage_days']} days down")
     print(f"deferred revenue while waiting {s['cost']['deferred_revenue_waiting_usd']:,.0f}, whole outage {s['cost']['deferred_revenue_usd']:,.0f}; extra cost {s['cost']['extra_cost_usd']:,.0f}")

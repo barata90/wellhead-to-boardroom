@@ -45,7 +45,7 @@ jobs:
       - run: make data
       - run: make test
       - name: The evidence in Git is what this run produced
-        run: git diff --stat --exit-code -- evidence/story.json evidence/trace.json kpi/contract.json docs/kpi-catalog.md
+        run: git diff --stat --exit-code -- evidence/story.json evidence/trace.json kpi/contract.json docs/kpi-catalog.md site/src/data site/public/lab
 
   build:
     name: Semantic model, warehouse, flows

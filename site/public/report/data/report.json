@@ -1,0 +1,2962 @@
+{
+ "format": "nusabi-report",
+ "version": 10,
+ "app": "NusaBI 0.1.0",
+ "savedAt": "2026-12-01T02:00:00.000Z",
+ "name": "Sambuk Energy, from wellhead to boardroom",
+ "model": {
+  "tables": [
+   {
+    "id": "date",
+    "name": "Date",
+    "sqlName": "tbl_date",
+    "rowCount": 0,
+    "source": {
+     "format": "parquet",
+     "fileName": "Date.parquet"
+    },
+    "columns": [
+     {
+      "name": "Date",
+      "sqlType": "DATE",
+      "dataType": "date"
+     },
+     {
+      "name": "Year",
+      "sqlType": "INTEGER",
+      "dataType": "integer"
+     },
+     {
+      "name": "Quarter",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Month",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Month start",
+      "sqlType": "DATE",
+      "dataType": "date"
+     },
+     {
+      "name": "Year-month",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Closed month",
+      "sqlType": "BOOLEAN",
+      "dataType": "boolean"
+     }
+    ],
+    "sortBy": {
+     "Month": "Month start"
+    },
+    "dateTable": {
+     "column": "Date"
+    }
+   },
+   {
+    "id": "site",
+    "name": "Site",
+    "sqlName": "tbl_site",
+    "rowCount": 0,
+    "source": {
+     "format": "parquet",
+     "fileName": "Site.parquet"
+    },
+    "columns": [
+     {
+      "name": "Site id",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Site",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Company",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Company code",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Plant code",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     }
+    ],
+    "hiddenColumns": [
+     "Site id"
+    ]
+   },
+   {
+    "id": "account",
+    "name": "Account",
+    "sqlName": "tbl_account",
+    "rowCount": 0,
+    "source": {
+     "format": "parquet",
+     "fileName": "Account.parquet"
+    },
+    "columns": [
+     {
+      "name": "GL account",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Account",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Category",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Statement",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     }
+    ]
+   },
+   {
+    "id": "cost_center",
+    "name": "Cost center",
+    "sqlName": "tbl_cost_center",
+    "rowCount": 0,
+    "source": {
+     "format": "parquet",
+     "fileName": "Cost center.parquet"
+    },
+    "columns": [
+     {
+      "name": "Cost center id",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Cost center",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Department",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     }
+    ],
+    "hiddenColumns": [
+     "Cost center id"
+    ]
+   },
+   {
+    "id": "supplier",
+    "name": "Supplier",
+    "sqlName": "tbl_supplier",
+    "rowCount": 0,
+    "source": {
+     "format": "parquet",
+     "fileName": "Supplier.parquet"
+    },
+    "columns": [
+     {
+      "name": "Supplier id",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Supplier",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Country",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Industry",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     }
+    ]
+   },
+   {
+    "id": "material",
+    "name": "Material",
+    "sqlName": "tbl_material",
+    "rowCount": 0,
+    "source": {
+     "format": "parquet",
+     "fileName": "Material.parquet"
+    },
+    "columns": [
+     {
+      "name": "Material id",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Material",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Material group",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Critical spare",
+      "sqlType": "BOOLEAN",
+      "dataType": "boolean"
+     },
+     {
+      "name": "Planned days",
+      "sqlType": "INTEGER",
+      "dataType": "integer"
+     }
+    ]
+   },
+   {
+    "id": "equipment",
+    "name": "Equipment",
+    "sqlName": "tbl_equipment",
+    "rowCount": 0,
+    "source": {
+     "format": "parquet",
+     "fileName": "Equipment.parquet"
+    },
+    "columns": [
+     {
+      "name": "Equipment id",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Tag",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Equipment",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Equipment class",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Functional location",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Criticality",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     }
+    ],
+    "hiddenColumns": [
+     "Equipment id"
+    ]
+   },
+   {
+    "id": "journal",
+    "name": "Journal",
+    "sqlName": "tbl_journal",
+    "rowCount": 0,
+    "source": {
+     "format": "parquet",
+     "fileName": "Journal.parquet"
+    },
+    "columns": [
+     {
+      "name": "Posting date",
+      "sqlType": "DATE",
+      "dataType": "date"
+     },
+     {
+      "name": "Site id",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "GL account",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Cost center id",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Supplier id",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Material id",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Document no",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Order no",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "PO no",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Item text",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Amount USD",
+      "sqlType": "DOUBLE",
+      "dataType": "decimal"
+     }
+    ],
+    "hiddenColumns": [
+     "Site id",
+     "GL account",
+     "Cost center id",
+     "Supplier id",
+     "Material id",
+     "Amount USD"
+    ]
+   },
+   {
+    "id": "budget",
+    "name": "Budget",
+    "sqlName": "tbl_budget",
+    "rowCount": 0,
+    "source": {
+     "format": "parquet",
+     "fileName": "Budget.parquet"
+    },
+    "columns": [
+     {
+      "name": "Month start",
+      "sqlType": "DATE",
+      "dataType": "date"
+     },
+     {
+      "name": "Site id",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "GL account",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Budget USD",
+      "sqlType": "DOUBLE",
+      "dataType": "decimal"
+     }
+    ],
+    "hiddenColumns": [
+     "Month start",
+     "Site id",
+     "GL account",
+     "Budget USD"
+    ]
+   },
+   {
+    "id": "po_line",
+    "name": "PO line",
+    "sqlName": "tbl_po_line",
+    "rowCount": 0,
+    "source": {
+     "format": "parquet",
+     "fileName": "PO line.parquet"
+    },
+    "columns": [
+     {
+      "name": "PO no",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "PO item",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Line type",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "PO date",
+      "sqlType": "DATE",
+      "dataType": "date"
+     },
+     {
+      "name": "Promised date",
+      "sqlType": "DATE",
+      "dataType": "date"
+     },
+     {
+      "name": "Rescheduled date",
+      "sqlType": "DATE",
+      "dataType": "date"
+     },
+     {
+      "name": "Need-by date",
+      "sqlType": "DATE",
+      "dataType": "date"
+     },
+     {
+      "name": "Received date",
+      "sqlType": "DATE",
+      "dataType": "date"
+     },
+     {
+      "name": "Supplier id",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Material id",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Site id",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Critical",
+      "sqlType": "BOOLEAN",
+      "dataType": "boolean"
+     },
+     {
+      "name": "Open",
+      "sqlType": "BOOLEAN",
+      "dataType": "boolean"
+     },
+     {
+      "name": "Due",
+      "sqlType": "BOOLEAN",
+      "dataType": "boolean"
+     },
+     {
+      "name": "Late",
+      "sqlType": "BOOLEAN",
+      "dataType": "boolean"
+     },
+     {
+      "name": "Late after rescheduling",
+      "sqlType": "BOOLEAN",
+      "dataType": "boolean"
+     },
+     {
+      "name": "Misses need-by date",
+      "sqlType": "BOOLEAN",
+      "dataType": "boolean"
+     },
+     {
+      "name": "Days late",
+      "sqlType": "INTEGER",
+      "dataType": "integer"
+     },
+     {
+      "name": "Net value USD",
+      "sqlType": "DOUBLE",
+      "dataType": "decimal"
+     }
+    ],
+    "hiddenColumns": [
+     "Supplier id",
+     "Material id",
+     "Site id",
+     "Net value USD"
+    ]
+   },
+   {
+    "id": "production",
+    "name": "Production",
+    "sqlName": "tbl_production",
+    "rowCount": 0,
+    "source": {
+     "format": "parquet",
+     "fileName": "Production.parquet"
+    },
+    "columns": [
+     {
+      "name": "Production date",
+      "sqlType": "DATE",
+      "dataType": "date"
+     },
+     {
+      "name": "Site id",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Product",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Unit",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Volume",
+      "sqlType": "DOUBLE",
+      "dataType": "decimal"
+     },
+     {
+      "name": "Produced boe quantity",
+      "sqlType": "DOUBLE",
+      "dataType": "decimal"
+     },
+     {
+      "name": "Flared gas MMscf",
+      "sqlType": "DOUBLE",
+      "dataType": "decimal"
+     }
+    ],
+    "hiddenColumns": [
+     "Production date",
+     "Site id",
+     "Produced boe quantity",
+     "Flared gas MMscf"
+    ]
+   },
+   {
+    "id": "deferment",
+    "name": "Deferment",
+    "sqlName": "tbl_deferment",
+    "rowCount": 0,
+    "source": {
+     "format": "parquet",
+     "fileName": "Deferment.parquet"
+    },
+    "columns": [
+     {
+      "name": "Deferment date",
+      "sqlType": "DATE",
+      "dataType": "date"
+     },
+     {
+      "name": "Site id",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Equipment id",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Reason",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Deferred boe quantity",
+      "sqlType": "DOUBLE",
+      "dataType": "decimal"
+     }
+    ],
+    "hiddenColumns": [
+     "Deferment date",
+     "Site id",
+     "Equipment id",
+     "Deferred boe quantity"
+    ]
+   },
+   {
+    "id": "maintenance_order",
+    "name": "Maintenance order",
+    "sqlName": "tbl_maintenance_order",
+    "rowCount": 0,
+    "source": {
+     "format": "parquet",
+     "fileName": "Maintenance order.parquet"
+    },
+    "columns": [
+     {
+      "name": "Order no",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Order text",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Site id",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Equipment id",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Created date",
+      "sqlType": "DATE",
+      "dataType": "date"
+     },
+     {
+      "name": "Due date",
+      "sqlType": "DATE",
+      "dataType": "date"
+     },
+     {
+      "name": "Completed date",
+      "sqlType": "DATE",
+      "dataType": "date"
+     },
+     {
+      "name": "Order type",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Compliance",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Hours down",
+      "sqlType": "DOUBLE",
+      "dataType": "decimal"
+     },
+     {
+      "name": "Order cost USD",
+      "sqlType": "DOUBLE",
+      "dataType": "decimal"
+     }
+    ],
+    "hiddenColumns": [
+     "Site id",
+     "Equipment id",
+     "Hours down",
+     "Order cost USD"
+    ]
+   },
+   {
+    "id": "safety_event",
+    "name": "Safety event",
+    "sqlName": "tbl_safety_event",
+    "rowCount": 0,
+    "source": {
+     "format": "parquet",
+     "fileName": "Safety event.parquet"
+    },
+    "columns": [
+     {
+      "name": "Incident no",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Event date",
+      "sqlType": "DATE",
+      "dataType": "date"
+     },
+     {
+      "name": "Site id",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Event type",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Workforce",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Recordable",
+      "sqlType": "BOOLEAN",
+      "dataType": "boolean"
+     },
+     {
+      "name": "Lost time",
+      "sqlType": "BOOLEAN",
+      "dataType": "boolean"
+     }
+    ],
+    "hiddenColumns": [
+     "Event date",
+     "Site id"
+    ]
+   },
+   {
+    "id": "exposure_hours",
+    "name": "Exposure hours",
+    "sqlName": "tbl_exposure_hours",
+    "rowCount": 0,
+    "source": {
+     "format": "parquet",
+     "fileName": "Exposure hours.parquet"
+    },
+    "columns": [
+     {
+      "name": "Month start",
+      "sqlType": "DATE",
+      "dataType": "date"
+     },
+     {
+      "name": "Site id",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Workforce",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Hours",
+      "sqlType": "DOUBLE",
+      "dataType": "decimal"
+     }
+    ],
+    "hiddenColumns": [
+     "Month start",
+     "Site id",
+     "Hours"
+    ]
+   },
+   {
+    "id": "workforce",
+    "name": "Workforce",
+    "sqlName": "tbl_workforce",
+    "rowCount": 0,
+    "source": {
+     "format": "parquet",
+     "fileName": "Workforce.parquet"
+    },
+    "columns": [
+     {
+      "name": "Month start",
+      "sqlType": "DATE",
+      "dataType": "date"
+     },
+     {
+      "name": "Site id",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Job family",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "UAE national",
+      "sqlType": "BOOLEAN",
+      "dataType": "boolean"
+     },
+     {
+      "name": "People",
+      "sqlType": "INTEGER",
+      "dataType": "integer"
+     },
+     {
+      "name": "Overtime worked",
+      "sqlType": "DOUBLE",
+      "dataType": "decimal"
+     }
+    ],
+    "hiddenColumns": [
+     "Month start",
+     "Site id",
+     "People",
+     "Overtime worked"
+    ]
+   },
+   {
+    "id": "quality_rule",
+    "name": "Quality rule",
+    "sqlName": "tbl_quality_rule",
+    "rowCount": 0,
+    "source": {
+     "format": "parquet",
+     "fileName": "Quality rule.parquet"
+    },
+    "columns": [
+     {
+      "name": "Rule id",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Rule",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Owner",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Severity",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Status",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Rows checked",
+      "sqlType": "INTEGER",
+      "dataType": "integer"
+     },
+     {
+      "name": "Rows failed",
+      "sqlType": "INTEGER",
+      "dataType": "integer"
+     },
+     {
+      "name": "Examples",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     }
+    ],
+    "hiddenColumns": [
+     "Rows checked",
+     "Rows failed"
+    ]
+   },
+   {
+    "id": "spare_risk",
+    "name": "Spare risk",
+    "sqlName": "tbl_spare_risk",
+    "rowCount": 0,
+    "source": {
+     "format": "parquet",
+     "fileName": "Spare risk.parquet"
+    },
+    "columns": [
+     {
+      "name": "PO no",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "PO item",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Supplier id",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Material id",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Site id",
+      "sqlType": "VARCHAR",
+      "dataType": "text"
+     },
+     {
+      "name": "Need-by date",
+      "sqlType": "DATE",
+      "dataType": "date"
+     },
+     {
+      "name": "Chance on time",
+      "sqlType": "DOUBLE",
+      "dataType": "decimal"
+     }
+    ],
+    "hiddenColumns": [
+     "Supplier id",
+     "Material id",
+     "Site id"
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "id": "r_01",
+    "fromTableId": "journal",
+    "fromColumn": "Posting date",
+    "toTableId": "date",
+    "toColumn": "Date",
+    "active": true
+   },
+   {
+    "id": "r_02",
+    "fromTableId": "journal",
+    "fromColumn": "Site id",
+    "toTableId": "site",
+    "toColumn": "Site id",
+    "active": true
+   },
+   {
+    "id": "r_03",
+    "fromTableId": "journal",
+    "fromColumn": "GL account",
+    "toTableId": "account",
+    "toColumn": "GL account",
+    "active": true
+   },
+   {
+    "id": "r_04",
+    "fromTableId": "journal",
+    "fromColumn": "Cost center id",
+    "toTableId": "cost_center",
+    "toColumn": "Cost center id",
+    "active": true
+   },
+   {
+    "id": "r_05",
+    "fromTableId": "journal",
+    "fromColumn": "Supplier id",
+    "toTableId": "supplier",
+    "toColumn": "Supplier id",
+    "active": true
+   },
+   {
+    "id": "r_06",
+    "fromTableId": "journal",
+    "fromColumn": "Material id",
+    "toTableId": "material",
+    "toColumn": "Material id",
+    "active": true
+   },
+   {
+    "id": "r_07",
+    "fromTableId": "budget",
+    "fromColumn": "Month start",
+    "toTableId": "date",
+    "toColumn": "Date",
+    "active": true
+   },
+   {
+    "id": "r_08",
+    "fromTableId": "budget",
+    "fromColumn": "Site id",
+    "toTableId": "site",
+    "toColumn": "Site id",
+    "active": true
+   },
+   {
+    "id": "r_09",
+    "fromTableId": "budget",
+    "fromColumn": "GL account",
+    "toTableId": "account",
+    "toColumn": "GL account",
+    "active": true
+   },
+   {
+    "id": "r_10",
+    "fromTableId": "po_line",
+    "fromColumn": "Promised date",
+    "toTableId": "date",
+    "toColumn": "Date",
+    "active": true
+   },
+   {
+    "id": "r_11",
+    "fromTableId": "po_line",
+    "fromColumn": "PO date",
+    "toTableId": "date",
+    "toColumn": "Date",
+    "active": false
+   },
+   {
+    "id": "r_12",
+    "fromTableId": "po_line",
+    "fromColumn": "Received date",
+    "toTableId": "date",
+    "toColumn": "Date",
+    "active": false
+   },
+   {
+    "id": "r_13",
+    "fromTableId": "po_line",
+    "fromColumn": "Site id",
+    "toTableId": "site",
+    "toColumn": "Site id",
+    "active": true
+   },
+   {
+    "id": "r_14",
+    "fromTableId": "po_line",
+    "fromColumn": "Supplier id",
+    "toTableId": "supplier",
+    "toColumn": "Supplier id",
+    "active": true
+   },
+   {
+    "id": "r_15",
+    "fromTableId": "po_line",
+    "fromColumn": "Material id",
+    "toTableId": "material",
+    "toColumn": "Material id",
+    "active": true
+   },
+   {
+    "id": "r_16",
+    "fromTableId": "production",
+    "fromColumn": "Production date",
+    "toTableId": "date",
+    "toColumn": "Date",
+    "active": true
+   },
+   {
+    "id": "r_17",
+    "fromTableId": "production",
+    "fromColumn": "Site id",
+    "toTableId": "site",
+    "toColumn": "Site id",
+    "active": true
+   },
+   {
+    "id": "r_18",
+    "fromTableId": "deferment",
+    "fromColumn": "Deferment date",
+    "toTableId": "date",
+    "toColumn": "Date",
+    "active": true
+   },
+   {
+    "id": "r_19",
+    "fromTableId": "deferment",
+    "fromColumn": "Site id",
+    "toTableId": "site",
+    "toColumn": "Site id",
+    "active": true
+   },
+   {
+    "id": "r_20",
+    "fromTableId": "deferment",
+    "fromColumn": "Equipment id",
+    "toTableId": "equipment",
+    "toColumn": "Equipment id",
+    "active": true
+   },
+   {
+    "id": "r_21",
+    "fromTableId": "maintenance_order",
+    "fromColumn": "Created date",
+    "toTableId": "date",
+    "toColumn": "Date",
+    "active": true
+   },
+   {
+    "id": "r_22",
+    "fromTableId": "maintenance_order",
+    "fromColumn": "Due date",
+    "toTableId": "date",
+    "toColumn": "Date",
+    "active": false
+   },
+   {
+    "id": "r_23",
+    "fromTableId": "maintenance_order",
+    "fromColumn": "Site id",
+    "toTableId": "site",
+    "toColumn": "Site id",
+    "active": true
+   },
+   {
+    "id": "r_24",
+    "fromTableId": "maintenance_order",
+    "fromColumn": "Equipment id",
+    "toTableId": "equipment",
+    "toColumn": "Equipment id",
+    "active": true
+   },
+   {
+    "id": "r_25",
+    "fromTableId": "safety_event",
+    "fromColumn": "Event date",
+    "toTableId": "date",
+    "toColumn": "Date",
+    "active": true
+   },
+   {
+    "id": "r_26",
+    "fromTableId": "safety_event",
+    "fromColumn": "Site id",
+    "toTableId": "site",
+    "toColumn": "Site id",
+    "active": true
+   },
+   {
+    "id": "r_27",
+    "fromTableId": "exposure_hours",
+    "fromColumn": "Month start",
+    "toTableId": "date",
+    "toColumn": "Date",
+    "active": true
+   },
+   {
+    "id": "r_28",
+    "fromTableId": "exposure_hours",
+    "fromColumn": "Site id",
+    "toTableId": "site",
+    "toColumn": "Site id",
+    "active": true
+   },
+   {
+    "id": "r_29",
+    "fromTableId": "workforce",
+    "fromColumn": "Month start",
+    "toTableId": "date",
+    "toColumn": "Date",
+    "active": true
+   },
+   {
+    "id": "r_30",
+    "fromTableId": "workforce",
+    "fromColumn": "Site id",
+    "toTableId": "site",
+    "toColumn": "Site id",
+    "active": true
+   },
+   {
+    "id": "r_31",
+    "fromTableId": "spare_risk",
+    "fromColumn": "Site id",
+    "toTableId": "site",
+    "toColumn": "Site id",
+    "active": true
+   },
+   {
+    "id": "r_32",
+    "fromTableId": "spare_risk",
+    "fromColumn": "Supplier id",
+    "toTableId": "supplier",
+    "toColumn": "Supplier id",
+    "active": true
+   },
+   {
+    "id": "r_33",
+    "fromTableId": "spare_risk",
+    "fromColumn": "Material id",
+    "toTableId": "material",
+    "toColumn": "Material id",
+    "active": true
+   }
+  ],
+  "measures": [
+   {
+    "id": "m_revenue",
+    "name": "Revenue",
+    "tableId": "journal",
+    "expression": "-1 * CALCULATE(SUM('Journal'[Amount USD]), KEEPFILTERS('Account'[Statement] = \"Revenue\"))",
+    "format": {
+     "kind": "currency",
+     "currency": "USD",
+     "compact": true
+    },
+    "description": "Sales of gas, condensate, LPG and crude oil, before royalty and tax. The ledger stores revenue as a negative number. The sign is turned here, once, and nowhere else."
+   },
+   {
+    "id": "m_lifting_cost",
+    "name": "Lifting cost",
+    "tableId": "journal",
+    "expression": "CALCULATE(SUM('Journal'[Amount USD]), KEEPFILTERS('Account'[Statement] = \"Lifting cost\"))",
+    "format": {
+     "kind": "currency",
+     "currency": "USD",
+     "compact": true
+    },
+    "description": "Cash cost of producing at the two sites. Head office, depreciation and royalty are left out. Accounts are mapped to reporting lines in one table owned by finance, not inside the report."
+   },
+   {
+    "id": "m_head_office_cost",
+    "name": "Head office cost",
+    "tableId": "journal",
+    "expression": "CALCULATE(SUM('Journal'[Amount USD]), KEEPFILTERS('Account'[Statement] = \"G&A\"))",
+    "format": {
+     "kind": "currency",
+     "currency": "USD",
+     "compact": true
+    },
+    "description": "Salaries, professional fees, IT and travel at head office. Posted in dirhams and converted by SAP at the peg of 3.6725."
+   },
+   {
+    "id": "m_operating_result",
+    "name": "Operating result",
+    "tableId": "journal",
+    "expression": "[Revenue] - [Lifting cost] - [Head office cost]",
+    "format": {
+     "kind": "currency",
+     "currency": "USD",
+     "compact": true
+    },
+    "description": "Revenue less lifting cost and head office cost. Built from the three measures above, so it can never disagree with them."
+   },
+   {
+    "id": "m_lifting_cost_budget",
+    "name": "Lifting cost budget",
+    "tableId": "journal",
+    "expression": "CALCULATE(SUM('Budget'[Budget USD]), KEEPFILTERS('Account'[Statement] = \"Lifting cost\"))",
+    "format": {
+     "kind": "currency",
+     "currency": "USD",
+     "compact": true
+    },
+    "description": "Approved monthly budget for the same accounts and sites. Stored on the first day of the month, so a part of a month shows the whole month's budget or none."
+   },
+   {
+    "id": "m_lifting_cost_over_budget",
+    "name": "Lifting cost over budget",
+    "tableId": "journal",
+    "expression": "[Lifting cost] - [Lifting cost budget]",
+    "format": {
+     "kind": "currency",
+     "currency": "USD",
+     "compact": true
+    },
+    "description": "Actual minus budget. Positive means overspent. One sign convention for every cost variance in the report."
+   },
+   {
+    "id": "m_lifting_cost_over_budget_pct",
+    "name": "Lifting cost over budget %",
+    "tableId": "journal",
+    "expression": "DIVIDE([Lifting cost over budget], [Lifting cost budget])",
+    "format": {
+     "kind": "percent",
+     "decimals": 1
+    },
+    "description": "Overspend as a share of budget. Blank when there is no budget."
+   },
+   {
+    "id": "m_lifting_cost_per_boe",
+    "name": "Lifting cost per boe",
+    "tableId": "journal",
+    "expression": "DIVIDE([Lifting cost], [Produced boe])",
+    "format": {
+     "kind": "currency",
+     "currency": "USD",
+     "decimals": 2
+    },
+    "description": "Lifting cost divided by barrels of oil equivalent produced in the same period. 6 Mscf of gas counts as one barrel, one tonne of LPG as 7.6. A total divides the two totals; it is not an average of months."
+   },
+   {
+    "id": "m_unit_cost_change",
+    "name": "Unit cost change",
+    "tableId": "journal",
+    "expression": "VAR Before = CALCULATE([Lifting cost per boe], DATEADD('Date'[Date], -1, MONTH))\nRETURN IF(ISBLANK(Before) || ISBLANK([Lifting cost per boe]), BLANK(), [Lifting cost per boe] - Before)",
+    "format": {
+     "kind": "currency",
+     "currency": "USD",
+     "decimals": 2
+    },
+    "description": "Lifting cost per boe minus the month before. Compares with the previous calendar month, whatever period is on the page."
+   },
+   {
+    "id": "m_unit_cost_change_from_spending",
+    "name": "Unit cost change from spending",
+    "tableId": "journal",
+    "expression": "VAR CostBefore = CALCULATE([Lifting cost], DATEADD('Date'[Date], -1, MONTH))\nRETURN IF(ISBLANK(CostBefore), BLANK(), DIVIDE([Lifting cost] - CostBefore, [Produced boe]))",
+    "format": {
+     "kind": "currency",
+     "currency": "USD",
+     "decimals": 2
+    },
+    "description": "The part of the change caused by spending more or less, at this month's volume. Spending part plus volume part equals the whole change, with nothing left over."
+   },
+   {
+    "id": "m_unit_cost_change_from_volume",
+    "name": "Unit cost change from volume",
+    "tableId": "journal",
+    "expression": "VAR CostBefore = CALCULATE([Lifting cost], DATEADD('Date'[Date], -1, MONTH))\nVAR VolumeBefore = CALCULATE([Produced boe], DATEADD('Date'[Date], -1, MONTH))\nRETURN IF(ISBLANK(CostBefore) || ISBLANK([Produced boe]), BLANK(), DIVIDE(CostBefore, [Produced boe]) - DIVIDE(CostBefore, VolumeBefore))",
+    "format": {
+     "kind": "currency",
+     "currency": "USD",
+     "decimals": 2
+    },
+    "description": "The part caused by spreading last month's cost over more or fewer barrels. A shutdown raises unit cost even when nobody spends a dollar more. This measure shows how much."
+   },
+   {
+    "id": "m_revenue_year_to_date",
+    "name": "Revenue year to date",
+    "tableId": "journal",
+    "expression": "TOTALYTD([Revenue], 'Date'[Date])",
+    "format": {
+     "kind": "currency",
+     "currency": "USD",
+     "compact": true
+    },
+    "description": "Revenue from 1 January to the last day in view. The financial year is the calendar year."
+   },
+   {
+    "id": "m_produced_boe",
+    "name": "Produced boe",
+    "tableId": "production",
+    "expression": "SUM('Production'[Produced boe quantity])",
+    "format": {
+     "kind": "number",
+     "decimals": 0
+    },
+    "description": "Gas, condensate, LPG and crude oil in barrels of oil equivalent. Conversion factors live in one table with a validity date."
+   },
+   {
+    "id": "m_production_per_day",
+    "name": "Production per day",
+    "tableId": "production",
+    "expression": "DIVIDE([Produced boe], DISTINCTCOUNT('Production'[Production date]))",
+    "format": {
+     "kind": "number",
+     "decimals": 0
+    },
+    "description": "Produced boe divided by the days with a production report. A shut-in day counts as a day. A day not reported yet does not."
+   },
+   {
+    "id": "m_deferred_boe",
+    "name": "Deferred boe",
+    "tableId": "production",
+    "expression": "SUM('Deferment'[Deferred boe quantity])",
+    "format": {
+     "kind": "number",
+     "decimals": 0
+    },
+    "description": "Production that was possible and did not happen, from the deferment log. The log records gas. Condensate and LPG lost with it are added in proportion."
+   },
+   {
+    "id": "m_production_efficiency",
+    "name": "Production efficiency",
+    "tableId": "production",
+    "expression": "DIVIDE([Produced boe], [Produced boe] + [Deferred boe])",
+    "format": {
+     "kind": "percent",
+     "decimals": 1
+    },
+    "description": "Produced boe as a share of what could have been produced. Planned and unplanned losses both count."
+   },
+   {
+    "id": "m_flared_gas",
+    "name": "Flared gas",
+    "tableId": "production",
+    "expression": "SUM('Production'[Flared gas MMscf])",
+    "format": {
+     "kind": "number",
+     "decimals": 1
+    },
+    "description": "Gas burned at the flare, million standard cubic feet. Readings that arrive in thousand scf are converted by a logged steward correction."
+   },
+   {
+    "id": "m_flaring_intensity",
+    "name": "Flaring intensity",
+    "tableId": "production",
+    "expression": "DIVIDE([Flared gas] * 1000000, [Produced boe])",
+    "format": {
+     "kind": "number",
+     "decimals": 1
+    },
+    "description": "Standard cubic feet flared for each boe produced. Makes a small and a large site comparable."
+   },
+   {
+    "id": "m_preventive_maintenance_compliance",
+    "name": "Preventive maintenance compliance",
+    "tableId": "maintenance_order",
+    "expression": "VAR OnTime = CALCULATE(COUNTROWS('Maintenance order'), 'Maintenance order'[Compliance] = \"On time\", USERELATIONSHIP('Maintenance order'[Due date], 'Date'[Date]))\nVAR Judged = CALCULATE(COUNTROWS('Maintenance order'), 'Maintenance order'[Compliance] IN {\"On time\", \"Late\"}, USERELATIONSHIP('Maintenance order'[Due date], 'Date'[Date]))\nRETURN DIVIDE(OnTime + 0, Judged)",
+    "format": {
+     "kind": "percent",
+     "decimals": 1
+    },
+    "description": "Share of preventive orders completed no later than seven days after the due date. Counted in the month they were due. Orders still inside the seven days are left out."
+   },
+   {
+    "id": "m_breakdown_orders",
+    "name": "Breakdown orders",
+    "tableId": "maintenance_order",
+    "expression": "CALCULATE(COUNTROWS('Maintenance order'), KEEPFILTERS('Maintenance order'[Order type] = \"Breakdown\"))",
+    "format": {
+     "kind": "number",
+     "decimals": 0
+    },
+    "description": "Corrective orders raised after a failure. Counted in the month the order was created."
+   },
+   {
+    "id": "m_downtime_hours",
+    "name": "Downtime hours",
+    "tableId": "maintenance_order",
+    "expression": "CALCULATE(SUM('Maintenance order'[Hours down]), KEEPFILTERS('Maintenance order'[Order type] = \"Breakdown\"))",
+    "format": {
+     "kind": "number",
+     "decimals": 0
+    },
+    "description": "Hours a machine stood still, from the malfunction start and end in the notification. Hours belong to the month the breakdown order was created."
+   },
+   {
+    "id": "m_mean_time_to_repair",
+    "name": "Mean time to repair",
+    "tableId": "maintenance_order",
+    "expression": "DIVIDE([Downtime hours], CALCULATE([Breakdown orders], 'Maintenance order'[Hours down] > 0))",
+    "format": {
+     "kind": "number",
+     "decimals": 1
+    },
+    "description": "Downtime hours per breakdown that stopped the machine. Breakdowns without downtime are left out, otherwise small defects hide long repairs."
+   },
+   {
+    "id": "m_maintenance_cost",
+    "name": "Maintenance cost",
+    "tableId": "maintenance_order",
+    "expression": "CALCULATE([Lifting cost], FILTER('Journal', NOT ISBLANK('Journal'[Order no])))",
+    "format": {
+     "kind": "currency",
+     "currency": "USD",
+     "compact": true
+    },
+    "description": "Lifting cost posted to a maintenance order. Taken from the ledger, not from the order's planned cost."
+   },
+   {
+    "id": "m_on_time_delivery",
+    "name": "On-time delivery",
+    "tableId": "po_line",
+    "expression": "VAR Due = CALCULATE(COUNTROWS('PO line'), 'PO line'[Due] = TRUE(), 'PO line'[Line type] = \"Stock\")\nVAR InTime = CALCULATE(COUNTROWS('PO line'), 'PO line'[Due] = TRUE(), 'PO line'[Line type] = \"Stock\", 'PO line'[Late] = FALSE())\nRETURN DIVIDE(InTime + 0, Due)",
+    "format": {
+     "kind": "percent",
+     "decimals": 1
+    },
+    "description": "Share of stock order lines that arrived by the first promised date. Measured on the first promise (SLFDT). An open line past its promise counts as late."
+   },
+   {
+    "id": "m_on_time_delivery_after_rescheduling",
+    "name": "On-time delivery after rescheduling",
+    "tableId": "po_line",
+    "expression": "VAR Due = CALCULATE(COUNTROWS('PO line'), 'PO line'[Due] = TRUE(), 'PO line'[Line type] = \"Stock\")\nVAR InTime = CALCULATE(COUNTROWS('PO line'), 'PO line'[Due] = TRUE(), 'PO line'[Line type] = \"Stock\", 'PO line'[Late after rescheduling] = FALSE())\nRETURN DIVIDE(InTime + 0, Due)",
+    "format": {
+     "kind": "percent",
+     "decimals": 1
+    },
+    "description": "The same share measured on the latest agreed date. Shown only next to the first one. Moving the date (EINDT) is how a late line stops looking late."
+   },
+   {
+    "id": "m_average_days_late",
+    "name": "Average days late",
+    "tableId": "po_line",
+    "expression": "CALCULATE(AVERAGE('PO line'[Days late]), 'PO line'[Late] = TRUE(), 'PO line'[Due] = TRUE(), 'PO line'[Line type] = \"Stock\")",
+    "format": {
+     "kind": "number",
+     "decimals": 1
+    },
+    "description": "Days past the first promise, for late lines only. Lines on time are left out, so early deliveries cannot cancel late ones."
+   },
+   {
+    "id": "m_open_order_value",
+    "name": "Open order value",
+    "tableId": "po_line",
+    "expression": "CALCULATE(SUM('PO line'[Net value USD]), 'PO line'[Open] = TRUE())",
+    "format": {
+     "kind": "currency",
+     "currency": "USD",
+     "compact": true
+    },
+    "description": "Value of order lines that have not been delivered in full. Placed in the month of the first promised date."
+   },
+   {
+    "id": "m_ordered_value",
+    "name": "Ordered value",
+    "tableId": "po_line",
+    "expression": "CALCULATE(SUM('PO line'[Net value USD]), USERELATIONSHIP('PO line'[PO date], 'Date'[Date]))",
+    "format": {
+     "kind": "currency",
+     "currency": "USD",
+     "compact": true
+    },
+    "description": "Value of order lines by the date the order was placed. Uses the order date instead of the promised date."
+   },
+   {
+    "id": "m_critical_spares_past_need_by_date",
+    "name": "Critical spares past need-by date",
+    "tableId": "po_line",
+    "expression": "CALCULATE(COUNTROWS('PO line'), 'PO line'[Critical] = TRUE(), 'PO line'[Open] = TRUE(), 'PO line'[Misses need-by date] = TRUE())",
+    "format": {
+     "kind": "number",
+     "decimals": 0
+    },
+    "description": "Open order lines for critical spares whose need-by date has passed. The need-by date comes from the reservation of the maintenance order, not from the purchase order."
+   },
+   {
+    "id": "m_hours_worked",
+    "name": "Hours worked",
+    "tableId": "safety_event",
+    "expression": "SUM('Exposure hours'[Hours])",
+    "format": {
+     "kind": "number",
+     "decimals": 0
+    },
+    "description": "Hours worked by employees and contractors together. Contractors carry most of the exposure and are always included."
+   },
+   {
+    "id": "m_recordable_injuries",
+    "name": "Recordable injuries",
+    "tableId": "safety_event",
+    "expression": "CALCULATE(COUNTROWS('Safety event'), 'Safety event'[Recordable] = TRUE())",
+    "format": {
+     "kind": "number",
+     "decimals": 0
+    },
+    "description": "Medical treatment, restricted work and lost time injuries. First aid cases are counted separately."
+   },
+   {
+    "id": "m_trir",
+    "name": "TRIR",
+    "tableId": "safety_event",
+    "expression": "DIVIDE(([Recordable injuries] + 0) * 1000000, [Hours worked])",
+    "format": {
+     "kind": "number",
+     "decimals": 2
+    },
+    "description": "Total recordable injury rate, recordable injuries per million hours worked. Per million hours, as IOGP reports it. OSHA uses 200,000 hours, which gives a number five times smaller. A month without injuries shows 0, not an empty cell."
+   },
+   {
+    "id": "m_trir_last_12_months",
+    "name": "TRIR last 12 months",
+    "tableId": "safety_event",
+    "expression": "CALCULATE([TRIR], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH))",
+    "format": {
+     "kind": "number",
+     "decimals": 2
+    },
+    "description": "TRIR over the twelve months ending with the last month in view. One injury moves a monthly rate too much to say anything. Twelve months is the shortest window shown to the board."
+   },
+   {
+    "id": "m_near_misses_per_million_hours",
+    "name": "Near misses per million hours",
+    "tableId": "safety_event",
+    "expression": "DIVIDE((CALCULATE(COUNTROWS('Safety event'), 'Safety event'[Event type] = \"Near miss\") + 0) * 1000000, [Hours worked])",
+    "format": {
+     "kind": "number",
+     "decimals": 1
+    },
+    "description": "Near misses reported per million hours worked. More can mean more danger or better reporting, so it has no good or bad color."
+   },
+   {
+    "id": "m_headcount",
+    "name": "Headcount",
+    "tableId": "workforce",
+    "expression": "CALCULATE(SUM('Workforce'[People]), LASTDATE('Workforce'[Month start]))",
+    "format": {
+     "kind": "number",
+     "decimals": 0
+    },
+    "description": "Employees on the payroll at the end of the last month in view. A quarter shows its last month. Adding three month-ends would count everybody three times."
+   },
+   {
+    "id": "m_emiratisation_rate",
+    "name": "Emiratisation rate",
+    "tableId": "workforce",
+    "expression": "VAR Nationals = CALCULATE(CALCULATE(SUM('Workforce'[People]), KEEPFILTERS('Workforce'[UAE national] = TRUE())), LASTDATE('Workforce'[Month start]))\nRETURN DIVIDE(Nationals + 0, [Headcount])",
+    "format": {
+     "kind": "percent",
+     "decimals": 1
+    },
+    "description": "UAE nationals as a share of headcount at month end. Same moment as headcount. The month is fixed first and nationals are picked second, otherwise a team without nationals would fall back to an older month."
+   },
+   {
+    "id": "m_overtime_hours",
+    "name": "Overtime hours",
+    "tableId": "workforce",
+    "expression": "SUM('Workforce'[Overtime worked])",
+    "format": {
+     "kind": "number",
+     "decimals": 0
+    },
+    "description": "Overtime worked by operations, maintenance and logistics staff. Office staff are not paid overtime and are left out."
+   },
+   {
+    "id": "m_quality_rules_passed",
+    "name": "Quality rules passed",
+    "tableId": "quality_rule",
+    "expression": "DIVIDE(CALCULATE(COUNTROWS('Quality rule'), 'Quality rule'[Status] = \"Pass\") + 0, COUNTROWS('Quality rule'))",
+    "format": {
+     "kind": "percent",
+     "decimals": 1
+    },
+    "description": "Share of data quality rules that found nothing wrong in the last run. Shown on every page, so a reader knows how far to trust the numbers above it."
+   }
+  ]
+ },
+ "report": {
+  "theme": {
+   "mode": "light",
+   "paletteId": "standar"
+  },
+  "pages": [
+   {
+    "id": "pg_month",
+    "name": "The month",
+    "visuals": [
+     {
+      "id": "s_month",
+      "type": "slicer",
+      "layout": {
+       "x": 0,
+       "y": 0,
+       "w": 4,
+       "h": 4
+      },
+      "fields": {
+       "field": [
+        {
+         "kind": "column",
+         "tableId": "date",
+         "column": "Year-month"
+        }
+       ]
+      },
+      "options": {
+       "slicerMode": "dropdown",
+       "singleSelect": true
+      },
+      "title": "Month",
+      "selection": {
+       "kind": "in",
+       "values": [
+        "2026-03"
+       ]
+      }
+     },
+     {
+      "id": "s_site",
+      "type": "slicer",
+      "layout": {
+       "x": 0,
+       "y": 4,
+       "w": 4,
+       "h": 4
+      },
+      "fields": {
+       "field": [
+        {
+         "kind": "column",
+         "tableId": "site",
+         "column": "Site"
+        }
+       ]
+      },
+      "options": {
+       "slicerMode": "dropdown",
+       "syncGroup": "Site"
+      },
+      "title": "Site"
+     },
+     {
+      "id": "c_unit",
+      "type": "card",
+      "layout": {
+       "x": 4,
+       "y": 0,
+       "w": 5,
+       "h": 4
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_lifting_cost_per_boe"
+        }
+       ]
+      },
+      "options": {}
+     },
+     {
+      "id": "c_day",
+      "type": "card",
+      "layout": {
+       "x": 9,
+       "y": 0,
+       "w": 5,
+       "h": 4
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_production_per_day"
+        }
+       ]
+      },
+      "options": {}
+     },
+     {
+      "id": "c_eff",
+      "type": "card",
+      "layout": {
+       "x": 14,
+       "y": 0,
+       "w": 5,
+       "h": 4
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_production_efficiency"
+        }
+       ]
+      },
+      "options": {}
+     },
+     {
+      "id": "c_res",
+      "type": "card",
+      "layout": {
+       "x": 19,
+       "y": 0,
+       "w": 5,
+       "h": 4
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_operating_result"
+        }
+       ]
+      },
+      "options": {}
+     },
+     {
+      "id": "c_otd",
+      "type": "card",
+      "layout": {
+       "x": 4,
+       "y": 4,
+       "w": 5,
+       "h": 4
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_on_time_delivery"
+        }
+       ]
+      },
+      "options": {}
+     },
+     {
+      "id": "c_pm",
+      "type": "card",
+      "layout": {
+       "x": 9,
+       "y": 4,
+       "w": 5,
+       "h": 4
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_preventive_maintenance_compliance"
+        }
+       ]
+      },
+      "options": {}
+     },
+     {
+      "id": "c_trir",
+      "type": "card",
+      "layout": {
+       "x": 14,
+       "y": 4,
+       "w": 5,
+       "h": 4
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_trir_last_12_months"
+        }
+       ]
+      },
+      "options": {}
+     },
+     {
+      "id": "c_trust",
+      "type": "card",
+      "layout": {
+       "x": 19,
+       "y": 4,
+       "w": 5,
+       "h": 4
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_quality_rules_passed"
+        }
+       ]
+      },
+      "options": {}
+     },
+     {
+      "id": "w_over",
+      "type": "waterfall",
+      "layout": {
+       "x": 0,
+       "y": 8,
+       "w": 12,
+       "h": 10
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_lifting_cost_over_budget"
+        }
+       ],
+       "category": [
+        {
+         "kind": "column",
+         "tableId": "account",
+         "column": "Category"
+        }
+       ]
+      },
+      "options": {
+       "sort": "valueDesc",
+       "maxCategories": 20,
+       "dataLabels": true,
+       "showTotal": true
+      },
+      "title": "Where lifting cost went over budget",
+      "filters": [
+       {
+        "id": "w_over_f0",
+        "field": {
+         "tableId": "account",
+         "column": "Statement"
+        },
+        "filter": {
+         "kind": "basic",
+         "mode": "include",
+         "values": [
+          "Lifting cost"
+         ]
+        },
+        "locked": true
+       }
+      ]
+     },
+     {
+      "id": "b_defer",
+      "type": "bar",
+      "layout": {
+       "x": 12,
+       "y": 8,
+       "w": 12,
+       "h": 10
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_deferred_boe"
+        }
+       ],
+       "axis": [
+        {
+         "kind": "column",
+         "tableId": "deferment",
+         "column": "Reason"
+        }
+       ]
+      },
+      "options": {
+       "showLegend": false,
+       "sort": "valueDesc",
+       "maxCategories": 50,
+       "stacking": "clustered",
+       "dataLabels": true
+      },
+      "title": "What kept oil and gas in the ground, boe"
+     },
+     {
+      "id": "m_site",
+      "type": "matrix",
+      "layout": {
+       "x": 0,
+       "y": 18,
+       "w": 24,
+       "h": 6
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_produced_boe"
+        },
+        {
+         "kind": "measure",
+         "measureId": "m_lifting_cost_per_boe"
+        },
+        {
+         "kind": "measure",
+         "measureId": "m_production_efficiency"
+        },
+        {
+         "kind": "measure",
+         "measureId": "m_flaring_intensity"
+        },
+        {
+         "kind": "measure",
+         "measureId": "m_on_time_delivery"
+        },
+        {
+         "kind": "measure",
+         "measureId": "m_downtime_hours"
+        },
+        {
+         "kind": "measure",
+         "measureId": "m_overtime_hours"
+        }
+       ],
+       "rows": [
+        {
+         "kind": "column",
+         "tableId": "site",
+         "column": "Site"
+        }
+       ]
+      },
+      "options": {
+       "totals": true
+      },
+      "title": "The sites side by side"
+     }
+    ]
+   },
+   {
+    "id": "pg_cost",
+    "name": "Cost per barrel",
+    "visuals": [
+     {
+      "id": "s_year",
+      "type": "slicer",
+      "layout": {
+       "x": 0,
+       "y": 0,
+       "w": 4,
+       "h": 4
+      },
+      "fields": {
+       "field": [
+        {
+         "kind": "column",
+         "tableId": "date",
+         "column": "Year"
+        }
+       ]
+      },
+      "options": {
+       "slicerMode": "dropdown",
+       "syncGroup": "Year"
+      },
+      "title": "Year",
+      "selection": {
+       "kind": "in",
+       "values": [
+        2026
+       ]
+      }
+     },
+     {
+      "id": "s_site2",
+      "type": "slicer",
+      "layout": {
+       "x": 0,
+       "y": 4,
+       "w": 4,
+       "h": 5
+      },
+      "fields": {
+       "field": [
+        {
+         "kind": "column",
+         "tableId": "site",
+         "column": "Site"
+        }
+       ]
+      },
+      "options": {
+       "slicerMode": "dropdown",
+       "syncGroup": "Site"
+      },
+      "title": "Site"
+     },
+     {
+      "id": "l_unit",
+      "type": "line",
+      "layout": {
+       "x": 4,
+       "y": 0,
+       "w": 20,
+       "h": 9
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_lifting_cost_per_boe"
+        }
+       ],
+       "axis": [
+        {
+         "kind": "column",
+         "tableId": "date",
+         "column": "Month"
+        }
+       ]
+      },
+      "options": {
+       "showLegend": false,
+       "sort": "axisAsc",
+       "maxCategories": 50,
+       "dataLabels": true
+      },
+      "title": "Lifting cost per boe, USD"
+     },
+     {
+      "id": "k_why",
+      "type": "column",
+      "layout": {
+       "x": 0,
+       "y": 9,
+       "w": 12,
+       "h": 10
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_unit_cost_change_from_spending"
+        },
+        {
+         "kind": "measure",
+         "measureId": "m_unit_cost_change_from_volume"
+        }
+       ],
+       "axis": [
+        {
+         "kind": "column",
+         "tableId": "date",
+         "column": "Month"
+        }
+       ]
+      },
+      "options": {
+       "showLegend": true,
+       "sort": "axisAsc",
+       "maxCategories": 50,
+       "stacking": "stacked"
+      },
+      "title": "Change from the month before: spending or volume"
+     },
+     {
+      "id": "x_var",
+      "type": "matrix",
+      "layout": {
+       "x": 12,
+       "y": 9,
+       "w": 12,
+       "h": 14
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_lifting_cost_over_budget"
+        }
+       ],
+       "rows": [
+        {
+         "kind": "column",
+         "tableId": "account",
+         "column": "Category"
+        }
+       ],
+       "columns": [
+        {
+         "kind": "column",
+         "tableId": "date",
+         "column": "Quarter"
+        }
+       ]
+      },
+      "options": {
+       "totals": true
+      },
+      "title": "Over or under budget by cost line, USD",
+      "filters": [
+       {
+        "id": "x_var_f0",
+        "field": {
+         "tableId": "account",
+         "column": "Statement"
+        },
+        "filter": {
+         "kind": "basic",
+         "mode": "include",
+         "values": [
+          "Lifting cost"
+         ]
+        },
+        "locked": true
+       }
+      ],
+      "conditionalFormats": [
+       {
+        "id": "x_var_heat",
+        "target": {
+         "kind": "measure",
+         "measureId": "m_lifting_cost_over_budget"
+        },
+        "kind": "gradient",
+        "apply": "background",
+        "scope": {
+         "values": true,
+         "subtotals": false,
+         "totals": false
+        },
+        "gradient": {
+         "min": {
+          "kind": "auto"
+         },
+         "mid": {
+          "kind": "number",
+          "value": 0
+         },
+         "max": {
+          "kind": "auto"
+         },
+         "colors": [
+          "blue",
+          "neutral",
+          "orange"
+         ],
+         "blank": "none"
+        }
+       }
+      ]
+     },
+     {
+      "id": "t_item",
+      "type": "table",
+      "layout": {
+       "x": 0,
+       "y": 19,
+       "w": 12,
+       "h": 10
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_maintenance_cost"
+        }
+       ],
+       "columns": [
+        {
+         "kind": "column",
+         "tableId": "journal",
+         "column": "Order no"
+        },
+        {
+         "kind": "column",
+         "tableId": "journal",
+         "column": "Item text"
+        },
+        {
+         "kind": "column",
+         "tableId": "account",
+         "column": "Category"
+        }
+       ]
+      },
+      "options": {
+       "totals": true
+      },
+      "title": "Largest cost lines on maintenance orders"
+     }
+    ]
+   },
+   {
+    "id": "pg_supply",
+    "name": "Supply chain",
+    "visuals": [
+     {
+      "id": "s_year3",
+      "type": "slicer",
+      "layout": {
+       "x": 0,
+       "y": 0,
+       "w": 4,
+       "h": 4
+      },
+      "fields": {
+       "field": [
+        {
+         "kind": "column",
+         "tableId": "date",
+         "column": "Year"
+        }
+       ]
+      },
+      "options": {
+       "slicerMode": "dropdown",
+       "syncGroup": "Year"
+      },
+      "title": "Year",
+      "selection": {
+       "kind": "in",
+       "values": [
+        2026
+       ]
+      }
+     },
+     {
+      "id": "s_site3",
+      "type": "slicer",
+      "layout": {
+       "x": 0,
+       "y": 4,
+       "w": 4,
+       "h": 5
+      },
+      "fields": {
+       "field": [
+        {
+         "kind": "column",
+         "tableId": "site",
+         "column": "Site"
+        }
+       ]
+      },
+      "options": {
+       "slicerMode": "dropdown",
+       "syncGroup": "Site"
+      },
+      "title": "Site"
+     },
+     {
+      "id": "l_otd",
+      "type": "line",
+      "layout": {
+       "x": 4,
+       "y": 0,
+       "w": 14,
+       "h": 9
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_on_time_delivery"
+        },
+        {
+         "kind": "measure",
+         "measureId": "m_on_time_delivery_after_rescheduling"
+        }
+       ],
+       "axis": [
+        {
+         "kind": "column",
+         "tableId": "date",
+         "column": "Month"
+        }
+       ]
+      },
+      "options": {
+       "showLegend": true,
+       "sort": "axisAsc",
+       "maxCategories": 50
+      },
+      "title": "Same orders, two dates: first promise and rescheduled date"
+     },
+     {
+      "id": "c_open",
+      "type": "card",
+      "layout": {
+       "x": 18,
+       "y": 0,
+       "w": 6,
+       "h": 3
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_open_order_value"
+        }
+       ]
+      },
+      "options": {}
+     },
+     {
+      "id": "c_crit",
+      "type": "card",
+      "layout": {
+       "x": 18,
+       "y": 3,
+       "w": 6,
+       "h": 3
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_critical_spares_past_need_by_date"
+        }
+       ]
+      },
+      "options": {}
+     },
+     {
+      "id": "c_late",
+      "type": "card",
+      "layout": {
+       "x": 18,
+       "y": 6,
+       "w": 6,
+       "h": 3
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_average_days_late"
+        }
+       ]
+      },
+      "options": {}
+     },
+     {
+      "id": "t_sup",
+      "type": "table",
+      "layout": {
+       "x": 0,
+       "y": 9,
+       "w": 10,
+       "h": 12
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_ordered_value"
+        },
+        {
+         "kind": "measure",
+         "measureId": "m_on_time_delivery"
+        },
+        {
+         "kind": "measure",
+         "measureId": "m_average_days_late"
+        }
+       ],
+       "columns": [
+        {
+         "kind": "column",
+         "tableId": "supplier",
+         "column": "Supplier"
+        },
+        {
+         "kind": "column",
+         "tableId": "supplier",
+         "column": "Country"
+        }
+       ]
+      },
+      "options": {
+       "totals": true
+      },
+      "title": "Suppliers",
+      "conditionalFormats": [
+       {
+        "id": "t_sup_bar",
+        "target": {
+         "kind": "measure",
+         "measureId": "m_average_days_late"
+        },
+        "kind": "dataBar",
+        "scope": {
+         "values": true,
+         "subtotals": false,
+         "totals": false
+        },
+        "bar": {
+         "min": {
+          "kind": "number",
+          "value": 0
+         },
+         "max": {
+          "kind": "auto"
+         },
+         "positive": "orange",
+         "negative": "blue"
+        }
+       }
+      ]
+     },
+     {
+      "id": "t_risk",
+      "type": "table",
+      "layout": {
+       "x": 10,
+       "y": 9,
+       "w": 14,
+       "h": 12
+      },
+      "fields": {
+       "columns": [
+        {
+         "kind": "column",
+         "tableId": "material",
+         "column": "Material"
+        },
+        {
+         "kind": "column",
+         "tableId": "supplier",
+         "column": "Supplier"
+        },
+        {
+         "kind": "column",
+         "tableId": "spare_risk",
+         "column": "PO no"
+        },
+        {
+         "kind": "column",
+         "tableId": "spare_risk",
+         "column": "Need-by date"
+        },
+        {
+         "kind": "column",
+         "tableId": "spare_risk",
+         "column": "Chance on time"
+        }
+       ]
+      },
+      "options": {
+       "totals": false
+      },
+      "title": "Open critical spares and the chance they arrive in time"
+     }
+    ]
+   },
+   {
+    "id": "pg_maintenance",
+    "name": "Maintenance",
+    "visuals": [
+     {
+      "id": "s_year4",
+      "type": "slicer",
+      "layout": {
+       "x": 0,
+       "y": 0,
+       "w": 4,
+       "h": 4
+      },
+      "fields": {
+       "field": [
+        {
+         "kind": "column",
+         "tableId": "date",
+         "column": "Year"
+        }
+       ]
+      },
+      "options": {
+       "slicerMode": "dropdown",
+       "syncGroup": "Year"
+      },
+      "title": "Year",
+      "selection": {
+       "kind": "in",
+       "values": [
+        2026
+       ]
+      }
+     },
+     {
+      "id": "s_site4",
+      "type": "slicer",
+      "layout": {
+       "x": 0,
+       "y": 4,
+       "w": 4,
+       "h": 5
+      },
+      "fields": {
+       "field": [
+        {
+         "kind": "column",
+         "tableId": "site",
+         "column": "Site"
+        }
+       ]
+      },
+      "options": {
+       "slicerMode": "dropdown",
+       "syncGroup": "Site"
+      },
+      "title": "Site"
+     },
+     {
+      "id": "l_pm",
+      "type": "line",
+      "layout": {
+       "x": 4,
+       "y": 0,
+       "w": 20,
+       "h": 9
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_preventive_maintenance_compliance"
+        }
+       ],
+       "axis": [
+        {
+         "kind": "column",
+         "tableId": "date",
+         "column": "Month"
+        }
+       ]
+      },
+      "options": {
+       "showLegend": false,
+       "sort": "axisAsc",
+       "maxCategories": 50
+      },
+      "title": "Preventive orders completed within seven days"
+     },
+     {
+      "id": "b_down",
+      "type": "bar",
+      "layout": {
+       "x": 0,
+       "y": 9,
+       "w": 12,
+       "h": 12
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_downtime_hours"
+        }
+       ],
+       "axis": [
+        {
+         "kind": "column",
+         "tableId": "equipment",
+         "column": "Tag"
+        }
+       ]
+      },
+      "options": {
+       "showLegend": false,
+       "sort": "valueDesc",
+       "maxCategories": 12,
+       "stacking": "clustered",
+       "dataLabels": true
+      },
+      "title": "Downtime hours by machine"
+     },
+     {
+      "id": "a_def",
+      "type": "column",
+      "layout": {
+       "x": 12,
+       "y": 9,
+       "w": 12,
+       "h": 12
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_deferred_boe"
+        }
+       ],
+       "axis": [
+        {
+         "kind": "column",
+         "tableId": "date",
+         "column": "Month"
+        }
+       ],
+       "legend": [
+        {
+         "kind": "column",
+         "tableId": "deferment",
+         "column": "Reason"
+        }
+       ]
+      },
+      "options": {
+       "showLegend": true,
+       "sort": "axisAsc",
+       "maxCategories": 50,
+       "stacking": "stacked"
+      },
+      "title": "Deferred boe by cause"
+     },
+     {
+      "id": "x_cls",
+      "type": "matrix",
+      "layout": {
+       "x": 0,
+       "y": 21,
+       "w": 24,
+       "h": 8
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_breakdown_orders"
+        },
+        {
+         "kind": "measure",
+         "measureId": "m_downtime_hours"
+        },
+        {
+         "kind": "measure",
+         "measureId": "m_mean_time_to_repair"
+        }
+       ],
+       "rows": [
+        {
+         "kind": "column",
+         "tableId": "equipment",
+         "column": "Equipment class"
+        }
+       ]
+      },
+      "options": {
+       "totals": true
+      },
+      "title": "By equipment class"
+     }
+    ]
+   },
+   {
+    "id": "pg_people",
+    "name": "Safety and people",
+    "visuals": [
+     {
+      "id": "s_year5",
+      "type": "slicer",
+      "layout": {
+       "x": 0,
+       "y": 0,
+       "w": 4,
+       "h": 4
+      },
+      "fields": {
+       "field": [
+        {
+         "kind": "column",
+         "tableId": "date",
+         "column": "Year"
+        }
+       ]
+      },
+      "options": {
+       "slicerMode": "dropdown",
+       "syncGroup": "Year"
+      },
+      "title": "Year",
+      "selection": {
+       "kind": "in",
+       "values": [
+        2026
+       ]
+      }
+     },
+     {
+      "id": "s_site5",
+      "type": "slicer",
+      "layout": {
+       "x": 0,
+       "y": 4,
+       "w": 4,
+       "h": 5
+      },
+      "fields": {
+       "field": [
+        {
+         "kind": "column",
+         "tableId": "site",
+         "column": "Site"
+        }
+       ]
+      },
+      "options": {
+       "slicerMode": "dropdown",
+       "syncGroup": "Site"
+      },
+      "title": "Site"
+     },
+     {
+      "id": "l_trir",
+      "type": "line",
+      "layout": {
+       "x": 4,
+       "y": 0,
+       "w": 10,
+       "h": 9
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_trir_last_12_months"
+        }
+       ],
+       "axis": [
+        {
+         "kind": "column",
+         "tableId": "date",
+         "column": "Month"
+        }
+       ]
+      },
+      "options": {
+       "showLegend": false,
+       "sort": "axisAsc",
+       "maxCategories": 50
+      },
+      "title": "TRIR, last twelve months"
+     },
+     {
+      "id": "k_near",
+      "type": "column",
+      "layout": {
+       "x": 14,
+       "y": 0,
+       "w": 10,
+       "h": 9
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_near_misses_per_million_hours"
+        }
+       ],
+       "axis": [
+        {
+         "kind": "column",
+         "tableId": "date",
+         "column": "Month"
+        }
+       ]
+      },
+      "options": {
+       "showLegend": false,
+       "sort": "axisAsc",
+       "maxCategories": 50,
+       "stacking": "clustered"
+      },
+      "title": "Near misses per million hours"
+     },
+     {
+      "id": "k_ot",
+      "type": "column",
+      "layout": {
+       "x": 0,
+       "y": 9,
+       "w": 14,
+       "h": 10
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_overtime_hours"
+        }
+       ],
+       "axis": [
+        {
+         "kind": "column",
+         "tableId": "date",
+         "column": "Month"
+        }
+       ],
+       "legend": [
+        {
+         "kind": "column",
+         "tableId": "workforce",
+         "column": "Job family"
+        }
+       ]
+      },
+      "options": {
+       "showLegend": true,
+       "sort": "axisAsc",
+       "maxCategories": 50,
+       "stacking": "stacked"
+      },
+      "title": "Overtime hours by job family"
+     },
+     {
+      "id": "x_ppl",
+      "type": "matrix",
+      "layout": {
+       "x": 14,
+       "y": 9,
+       "w": 10,
+       "h": 10
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_headcount"
+        },
+        {
+         "kind": "measure",
+         "measureId": "m_emiratisation_rate"
+        }
+       ],
+       "rows": [
+        {
+         "kind": "column",
+         "tableId": "workforce",
+         "column": "Job family"
+        }
+       ]
+      },
+      "options": {
+       "totals": true
+      },
+      "title": "People at the last month end"
+     }
+    ]
+   },
+   {
+    "id": "pg_trust",
+    "name": "Can I trust it?",
+    "visuals": [
+     {
+      "id": "c_pass",
+      "type": "card",
+      "layout": {
+       "x": 0,
+       "y": 0,
+       "w": 6,
+       "h": 5
+      },
+      "fields": {
+       "values": [
+        {
+         "kind": "measure",
+         "measureId": "m_quality_rules_passed"
+        }
+       ]
+      },
+      "options": {}
+     },
+     {
+      "id": "t_rules",
+      "type": "table",
+      "layout": {
+       "x": 0,
+       "y": 5,
+       "w": 24,
+       "h": 16
+      },
+      "fields": {
+       "columns": [
+        {
+         "kind": "column",
+         "tableId": "quality_rule",
+         "column": "Rule id"
+        },
+        {
+         "kind": "column",
+         "tableId": "quality_rule",
+         "column": "Rule"
+        },
+        {
+         "kind": "column",
+         "tableId": "quality_rule",
+         "column": "Owner"
+        },
+        {
+         "kind": "column",
+         "tableId": "quality_rule",
+         "column": "Severity"
+        },
+        {
+         "kind": "column",
+         "tableId": "quality_rule",
+         "column": "Status"
+        },
+        {
+         "kind": "column",
+         "tableId": "quality_rule",
+         "column": "Examples"
+        }
+       ]
+      },
+      "options": {
+       "totals": false
+      },
+      "title": "Every rule, its owner and the result"
+     }
+    ]
+   }
+  ],
+  "filters": [],
+  "geo": [],
+  "bookmarks": []
+ }
+}

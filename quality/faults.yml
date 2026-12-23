@@ -1,0 +1,63 @@
+# Ways to break the data on purpose. tests/test_quality_gate.py applies each one and expects the named rule to stop
+# the pipeline. The "Break it" page of the site runs the same statements in the browser.
+faults:
+  - id: replay
+    name: A batch is delivered twice
+    rule: Q01
+    story: The replication flow restarts and sends the journal of 12 November again.
+    sql: INSERT INTO silver.journal SELECT * FROM silver.journal WHERE posting_date = '2026-11-12'
+  - id: lost-line
+    name: One journal line is lost
+    rule: Q02
+    story: A time-out drops a single line out of a document.
+    sql: DELETE FROM silver.journal WHERE rowid = (SELECT MIN(rowid) FROM silver.journal WHERE posting_date = '2026-11-12')
+  - id: flipped-sign
+    name: The signs of one day are flipped
+    rule: Q03
+    story: Someone "corrects" the plus and minus signs in a view.
+    sql: UPDATE silver.journal SET amount_local = -amount_local, amount_usd = -amount_usd WHERE posting_date = '2026-11-12'
+  - id: dirhams
+    name: Dirhams are read as dollars
+    rule: Q04
+    story: A new view reads the company code currency where it should read the group currency.
+    sql: UPDATE silver.journal SET amount_usd = amount_local WHERE currency_local = 'AED' AND posting_date >= '2026-11-01'
+  - id: cost-center
+    name: A cost center is missing
+    rule: Q05
+    story: Finance opens a cost center and the master data load is a day behind.
+    sql: UPDATE silver.journal SET cost_center = 'NEW1' WHERE cost_center IS NOT NULL AND posting_date = '2026-11-12'
+  - id: future
+    name: A posting from the future
+    rule: Q06
+    story: A document is posted with next year's date.
+    sql: UPDATE silver.journal SET posting_date = '2027-01-05' WHERE document_no = (SELECT MIN(document_no) FROM silver.journal)
+  - id: new-account
+    name: A new account nobody mapped
+    rule: Q07
+    story: The chart of accounts gets a carbon levy. No report line knows it.
+    sql: INSERT INTO silver.gl_account (gl_account, account) VALUES ('65110000', 'Carbon levy')
+  - id: missing-day
+    name: One day of production is missing
+    rule: Q08
+    story: The field sends no report on 12 November.
+    sql: DELETE FROM silver.production WHERE prod_date = '2026-11-12'
+  - id: flare-units
+    name: Flaring arrives in thousand scf
+    rule: Q09
+    story: A logger is replaced and counts in thousands instead of millions.
+    sql: UPDATE silver.production SET flared_mmscf = flared_mmscf * 1000 WHERE prod_date = '2026-11-12'
+  - id: extra-zero
+    name: An extra zero in hours worked
+    rule: Q10
+    story: A contractor types 1,220,000 hours. The injury rate looks ten times better.
+    sql: UPDATE silver.hse_hours SET hours = hours * 10 WHERE month_start = '2026-11-01' AND workforce = 'Contractor'
+  - id: early-receipt
+    name: A receipt before its order
+    rule: Q11
+    story: A delivery is booked on the wrong date.
+    sql: UPDATE gold.fact_po_line SET received_date = po_date - 3 WHERE po_no = (SELECT MAX(po_no) FROM gold.fact_po_line WHERE NOT is_open)
+  - id: short-calendar
+    name: The calendar ends too early
+    rule: Q16
+    story: Orders promised for next year fall outside the calendar table and vanish from the report.
+    sql: DELETE FROM gold.dim_date WHERE year = 2027

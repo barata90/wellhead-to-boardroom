@@ -1,0 +1,36 @@
+{
+  "name": "wellhead-to-boardroom-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "engine": "node scripts/engine.mjs",
+    "predev": "npm run engine",
+    "dev": "next dev",
+    "prebuild": "npm run engine",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test --experimental-strip-types 'tests/*.test.ts'"
+  },
+  "dependencies": {
+    "@duckdb/duckdb-wasm": "1.33.1-dev57.0",
+    "@fontsource-variable/archivo": "5.3.1",
+    "@fontsource-variable/martian-mono": "5.3.1",
+    "@modelcontextprotocol/server": "2.6.0",
+    "apache-arrow": "21.2.0",
+    "mcp-handler": "2.6.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "7.1.2"
+  }
+}

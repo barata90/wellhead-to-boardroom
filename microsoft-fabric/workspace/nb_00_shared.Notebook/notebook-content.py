@@ -68,12 +68,13 @@ def latest(df: DataFrame, *keys: str) -> DataFrame:
 
 def sap_date(column: str):
     """DATS to date. SAP writes an empty date as eight zeros."""
-    return F.to_date(F.nullif(F.col(column), F.lit("00000000")), "yyyyMMdd")
+    return F.to_date(F.when(F.col(column) != "00000000", F.col(column)), "yyyyMMdd")
 
 
 def short_id(column: str):
     """Internal SAP key to the number people know: leading zeros removed, blank becomes null."""
-    return F.nullif(F.regexp_replace(F.trim(F.col(column)), "^0+", ""), F.lit(""))
+    number = F.regexp_replace(F.trim(F.col(column)), "^0+", "")
+    return F.when(number != "", number)
 
 
 def set_aside(df: DataFrame, bad, source: str, reason: str, key: str) -> DataFrame:

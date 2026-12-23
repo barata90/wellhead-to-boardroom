@@ -1,0 +1,25 @@
+gl_account,account,category,statement
+11000000,Bank,Bank,Balance sheet
+12100000,Trade receivables,Receivables,Balance sheet
+13100000,Materials inventory,Inventory,Balance sheet
+21100000,Trade payables,Payables,Balance sheet
+21120000,GR/IR clearing,GR/IR,Balance sheet
+22000000,Accrued payroll,Payroll accrual,Balance sheet
+41000100,Sales gas revenue,Sales gas,Revenue
+41000200,Condensate revenue,Condensate,Revenue
+41000300,LPG revenue,LPG,Revenue
+41000400,Crude oil revenue,Crude oil,Revenue
+65010000,Operations labour,Labour,Lifting cost
+65020000,Maintenance materials,Materials,Lifting cost
+65030000,Maintenance services,Services,Lifting cost
+65040000,Chemicals,Chemicals,Lifting cost
+65050000,Fuel and power,Energy,Lifting cost
+65060000,Logistics and trucking,Logistics,Lifting cost
+65070000,Equipment rental,Rental,Lifting cost
+65080000,HSE and environment,HSE,Lifting cost
+65090000,Expedited freight,Expediting,Lifting cost
+65100000,Overtime,Overtime,Lifting cost
+66010000,Head office salaries,Salaries,G&A
+66020000,Professional fees,Professional fees,G&A
+66030000,IT and licences,IT,G&A
+66040000,Travel,Travel,G&A

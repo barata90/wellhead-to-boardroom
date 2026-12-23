@@ -65,6 +65,7 @@ def main() -> None:
     os.environ.setdefault("W2B_FILES", a.landing)
     os.environ.setdefault("W2B_RULES", str(ROOT / "quality" / "rules.yml"))
     os.environ.setdefault("W2B_RUN_ID", "20261201T020000Z")
+    os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
     shutil.rmtree(a.warehouse, ignore_errors=True)
     os.chdir("/tmp")
     spark = session(Path(a.warehouse))
