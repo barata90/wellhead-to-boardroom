@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "b6e968c24a738b8fffaf",
+  "displayName": "Supply chain",
+  "displayOption": "FitToWidth",
+  "height": 828,
+  "width": 1440
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_50_reconcile",
+    "description": "Compare silver and gold with the control totals from SAP"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "18c9d43d-cd03-556c-8db4-5af29a5c867c"
+  }
+}

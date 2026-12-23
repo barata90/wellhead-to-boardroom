@@ -1,0 +1,27 @@
+[
+  {
+    "name": "sap",
+    "path": "/Files/landing",
+    "target": {
+      "type": "AdlsGen2",
+      "adlsGen2": {
+        "connectionId": "72a30a7d-b817-5b25-9e24-10e25c18dfff",
+        "location": "https://stw2bdev.dfs.core.windows.net",
+        "subpath": "/datasphere/replication"
+      }
+    }
+  },
+  {
+    "name": "other_truck_tickets",
+    "path": "/Tables/dbo",
+    "target": {
+      "type": "OneLake",
+      "oneLake": {
+        "path": "Tables/dbo/truck_tickets",
+        "itemId": "52b6c129-c2d0-59d1-9182-05bfd0797ab7",
+        "workspaceId": "00000000-0000-0000-0000-000000000000",
+        "artifactType": "MirroredDatabase"
+      }
+    }
+  }
+]

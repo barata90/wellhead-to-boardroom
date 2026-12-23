@@ -1,0 +1,41 @@
+/// Supplier master from LFA1.
+table Supplier
+	lineageTag: 776b0216-16b5-4287-3bc1-269b6672b8a0
+
+	column 'Supplier id'
+		dataType: string
+		isKey
+		lineageTag: 692f2bb2-2692-b761-63b3-d2dca632cd6d
+		summarizeBy: none
+		sourceColumn: Supplier id
+
+	column Supplier
+		dataType: string
+		lineageTag: 924209eb-bcda-c221-6ef2-97c6dc232f25
+		summarizeBy: none
+		sourceColumn: Supplier
+
+	column Country
+		dataType: string
+		lineageTag: 782ad118-788e-dac7-b8db-ab6e8da2df4a
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: Country
+
+	column Industry
+		dataType: string
+		lineageTag: 99c1c162-73b1-3d84-1490-b2d646baf54a
+		summarizeBy: none
+		sourceColumn: Industry
+
+	partition Supplier = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpoint, Warehouse),
+				    Data = Source{[Schema = "gold", Item = "dim_supplier"]}[Data],
+				    Chosen = Table.SelectColumns(Data, {"supplier_id", "supplier", "country", "industry"}),
+				    Named = Table.RenameColumns(Chosen, {{"supplier_id", "Supplier id"}, {"supplier", "Supplier"}, {"country", "Country"}, {"industry", "Industry"}})
+				in
+				    Named
+

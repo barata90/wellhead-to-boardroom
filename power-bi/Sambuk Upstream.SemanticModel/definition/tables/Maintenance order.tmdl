@@ -1,0 +1,88 @@
+/// Preventive and breakdown orders with downtime and cost.
+table 'Maintenance order'
+	lineageTag: 05241fb9-8f10-5c58-e733-56ac16453d48
+
+	column 'Order no'
+		dataType: string
+		lineageTag: a48d725a-d4ae-251b-3899-2792fdc12f06
+		summarizeBy: none
+		sourceColumn: Order no
+
+	column 'Order text'
+		dataType: string
+		lineageTag: 53545497-43c7-0e4b-5b01-99e3160d3a18
+		summarizeBy: none
+		sourceColumn: Order text
+
+	column 'Site id'
+		dataType: string
+		isHidden
+		lineageTag: 6f4524cc-6029-cc7d-8a05-5ad36c9e2123
+		summarizeBy: none
+		sourceColumn: Site id
+
+	column 'Equipment id'
+		dataType: string
+		isHidden
+		lineageTag: f9c1623e-376d-8eab-a5c2-dc7d42a48891
+		summarizeBy: none
+		sourceColumn: Equipment id
+
+	column 'Created date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: f90cf10c-e187-c16b-57e9-b3d44e85e3da
+		summarizeBy: none
+		sourceColumn: Created date
+
+	column 'Due date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 01d61ab9-78dd-b9f7-3bea-d0bb4bc1ab8a
+		summarizeBy: none
+		sourceColumn: Due date
+
+	column 'Completed date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: e0d1023a-ccb8-70ca-b59e-64ba10741568
+		summarizeBy: none
+		sourceColumn: Completed date
+
+	column 'Order type'
+		dataType: string
+		lineageTag: 700786a1-05ac-c25f-5fe6-5a9e4823d5ea
+		summarizeBy: none
+		sourceColumn: Order type
+
+	column Compliance
+		dataType: string
+		lineageTag: 158c986e-eec4-09d8-f7aa-3cac1e0c58ee
+		summarizeBy: none
+		sourceColumn: Compliance
+
+	column 'Hours down'
+		dataType: double
+		isHidden
+		lineageTag: 8d0837bf-697c-dfa2-b240-f9a8c7ec2d58
+		summarizeBy: none
+		sourceColumn: Hours down
+
+	column 'Order cost USD'
+		dataType: double
+		isHidden
+		lineageTag: e63b75f5-f849-7463-9e1d-6e043abb7255
+		summarizeBy: none
+		sourceColumn: Order cost USD
+
+	partition 'Maintenance order' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpoint, Warehouse),
+				    Data = Source{[Schema = "gold", Item = "fact_maintenance_order"]}[Data],
+				    Chosen = Table.SelectColumns(Data, {"order_no", "order_text", "site_id", "equipment_id", "created_date", "due_date", "completed_date", "order_type", "compliance", "downtime_hours", "cost_usd"}),
+				    Named = Table.RenameColumns(Chosen, {{"order_no", "Order no"}, {"order_text", "Order text"}, {"site_id", "Site id"}, {"equipment_id", "Equipment id"}, {"created_date", "Created date"}, {"due_date", "Due date"}, {"completed_date", "Completed date"}, {"order_type", "Order type"}, {"compliance", "Compliance"}, {"downtime_hours", "Hours down"}, {"cost_usd", "Order cost USD"}})
+				in
+				    Named
+

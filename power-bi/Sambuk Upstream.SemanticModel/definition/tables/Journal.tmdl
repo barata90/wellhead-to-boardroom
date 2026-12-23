@@ -1,0 +1,105 @@
+/// Universal journal, one row per line item. Cost is positive, revenue negative, as in the ledger.
+table Journal
+	lineageTag: e32fadf6-9f1e-8912-7dc1-6313dc3b56ed
+
+	refreshPolicy
+		policyType: basic
+		rollingWindowGranularity: year
+		rollingWindowPeriods: 5
+		incrementalGranularity: month
+		incrementalPeriods: 2
+		sourceExpression =
+			let
+			    Source = Sql.Database(SqlEndpoint, Warehouse),
+			    Data = Source{[Schema = "gold", Item = "fact_journal"]}[Data],
+			    InRange = Table.SelectRows(Data, each [posting_date] >= Date.From(RangeStart) and [posting_date] < Date.From(RangeEnd)),
+			    Chosen = Table.SelectColumns(InRange, {"posting_date", "site_id", "gl_account", "cost_center", "supplier_id", "material_id", "document_no", "order_no", "po_no", "item_text", "amount_usd"}),
+			    Named = Table.RenameColumns(Chosen, {{"posting_date", "Posting date"}, {"site_id", "Site id"}, {"gl_account", "GL account"}, {"cost_center", "Cost center id"}, {"supplier_id", "Supplier id"}, {"material_id", "Material id"}, {"document_no", "Document no"}, {"order_no", "Order no"}, {"po_no", "PO no"}, {"item_text", "Item text"}, {"amount_usd", "Amount USD"}})
+			in
+			    Named
+
+	column 'Posting date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 7cfbfd5d-c5a7-594e-f73d-dcb171e01496
+		summarizeBy: none
+		sourceColumn: Posting date
+
+	column 'Site id'
+		dataType: string
+		isHidden
+		lineageTag: e7a21750-05db-3e0d-effc-679d891f5de3
+		summarizeBy: none
+		sourceColumn: Site id
+
+	column 'GL account'
+		dataType: string
+		isHidden
+		lineageTag: df5c8864-a1ac-51a7-f188-5844fd8a64ca
+		summarizeBy: none
+		sourceColumn: GL account
+
+	column 'Cost center id'
+		dataType: string
+		isHidden
+		lineageTag: d348de72-7684-d392-20ba-5820caafaeb3
+		summarizeBy: none
+		sourceColumn: Cost center id
+
+	column 'Supplier id'
+		dataType: string
+		isHidden
+		lineageTag: 956a57c0-10ba-dab2-d146-c2c86eced217
+		summarizeBy: none
+		sourceColumn: Supplier id
+
+	column 'Material id'
+		dataType: string
+		isHidden
+		lineageTag: a82123e2-951c-8cd5-cac4-cd74665f47d4
+		summarizeBy: none
+		sourceColumn: Material id
+
+	column 'Document no'
+		dataType: string
+		lineageTag: 7b1fca04-0da6-af0a-6139-24d11be0e697
+		summarizeBy: none
+		sourceColumn: Document no
+
+	column 'Order no'
+		dataType: string
+		lineageTag: 30fc0ee2-f6e0-2f41-b28f-7f601b7b9188
+		summarizeBy: none
+		sourceColumn: Order no
+
+	column 'PO no'
+		dataType: string
+		lineageTag: bc1dfe02-d241-351c-2b47-b9ba6b223134
+		summarizeBy: none
+		sourceColumn: PO no
+
+	column 'Item text'
+		dataType: string
+		lineageTag: 2869eba9-3e7d-2a79-e4d0-05cd8c18e728
+		summarizeBy: none
+		sourceColumn: Item text
+
+	column 'Amount USD'
+		dataType: double
+		isHidden
+		lineageTag: 31e2d1e9-bc1b-c2f6-bc82-949898b97762
+		summarizeBy: none
+		sourceColumn: Amount USD
+
+	partition Journal = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpoint, Warehouse),
+				    Data = Source{[Schema = "gold", Item = "fact_journal"]}[Data],
+				    InRange = Table.SelectRows(Data, each [posting_date] >= Date.From(RangeStart) and [posting_date] < Date.From(RangeEnd)),
+				    Chosen = Table.SelectColumns(InRange, {"posting_date", "site_id", "gl_account", "cost_center", "supplier_id", "material_id", "document_no", "order_no", "po_no", "item_text", "amount_usd"}),
+				    Named = Table.RenameColumns(Chosen, {{"posting_date", "Posting date"}, {"site_id", "Site id"}, {"gl_account", "GL account"}, {"cost_center", "Cost center id"}, {"supplier_id", "Supplier id"}, {"material_id", "Material id"}, {"document_no", "Document no"}, {"order_no", "Order no"}, {"po_no", "PO no"}, {"item_text", "Item text"}, {"amount_usd", "Amount USD"}})
+				in
+				    Named
+

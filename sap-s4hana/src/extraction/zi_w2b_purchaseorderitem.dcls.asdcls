@@ -1,0 +1,7 @@
+@EndUserText.label: 'Purchase order items: plant and type'
+@MappingRole: true
+define role ZI_W2B_PurchaseOrderItem {
+  grant select on ZI_W2B_PurchaseOrderItem
+    where ( Plant )             = aspect pfcg_auth( M_BEST_WRK, WERKS, ACTVT = '03' )
+      and ( PurchaseOrderType ) = aspect pfcg_auth( M_BEST_BSA, BSART, ACTVT = '03' );
+}

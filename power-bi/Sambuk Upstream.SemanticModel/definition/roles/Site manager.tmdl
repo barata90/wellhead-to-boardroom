@@ -1,0 +1,12 @@
+/// One or more sites, taken from the Access table by sign-in name.
+role 'Site manager'
+	modelPermission: read
+
+	tablePermission Site = 'Site'[Site id] IN CALCULATETABLE(VALUES('Access'[Site id]), 'Access'[User] = USERPRINCIPALNAME())
+
+	tablePermission Access = 'Access'[User] = USERPRINCIPALNAME()
+
+	tablePermission Workforce
+
+		columnPermission 'Base salary USD' = none
+

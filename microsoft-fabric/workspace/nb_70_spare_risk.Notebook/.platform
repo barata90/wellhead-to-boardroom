@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_70_spare_risk",
+    "description": "Chance that an open critical spare arrives in time"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "8871dc0b-c211-5ef6-98a5-9b91e3cd7525"
+  }
+}

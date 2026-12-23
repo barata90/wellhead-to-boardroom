@@ -1,0 +1,67 @@
+/// Result of every data quality rule in the last run.
+table 'Quality rule'
+	lineageTag: 000419f9-eb10-f759-d057-fca9cf2a30c9
+
+	column 'Rule id'
+		dataType: string
+		lineageTag: b6115ee5-c9e2-9484-e227-a01232253a0f
+		summarizeBy: none
+		sourceColumn: Rule id
+
+	column Rule
+		dataType: string
+		lineageTag: 4506cf88-d7fe-63c3-d572-3d501988bb0f
+		summarizeBy: none
+		sourceColumn: Rule
+
+	column Owner
+		dataType: string
+		lineageTag: 7f187233-338e-a2c0-3ec1-f5ea2433f6c4
+		summarizeBy: none
+		sourceColumn: Owner
+
+	column Severity
+		dataType: string
+		lineageTag: f8da94b0-27c0-e817-7a55-e296ecd9d9a9
+		summarizeBy: none
+		sourceColumn: Severity
+
+	column Status
+		dataType: string
+		lineageTag: 9fc9f5f3-90fe-d432-5509-d42410dfdea9
+		summarizeBy: none
+		sourceColumn: Status
+
+	column 'Rows checked'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a8672f15-c598-7c18-3bad-a685e445eb78
+		summarizeBy: none
+		sourceColumn: Rows checked
+
+	column 'Rows failed'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4347da26-ca52-93bc-1536-5af591462741
+		summarizeBy: none
+		sourceColumn: Rows failed
+
+	column Examples
+		dataType: string
+		lineageTag: 7d902887-7718-53bf-d957-c1d654bab8ae
+		summarizeBy: none
+		sourceColumn: Examples
+
+	partition 'Quality rule' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpoint, Warehouse),
+				    Data = Source{[Schema = "gold", Item = "fact_quality_result"]}[Data],
+				    Chosen = Table.SelectColumns(Data, {"rule_id", "rule", "owner", "severity", "status", "checked_rows", "failed_rows", "examples"}),
+				    Named = Table.RenameColumns(Chosen, {{"rule_id", "Rule id"}, {"rule", "Rule"}, {"owner", "Owner"}, {"severity", "Severity"}, {"status", "Status"}, {"checked_rows", "Rows checked"}, {"failed_rows", "Rows failed"}, {"examples", "Examples"}})
+				in
+				    Named
+

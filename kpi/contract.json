@@ -1,0 +1,2327 @@
+{
+ "tables": [
+  {
+   "name": "Date",
+   "source": "dim_date",
+   "about": "One row per calendar day. Marked as the date table.",
+   "dateColumn": "Date",
+   "hierarchies": {
+    "Calendar": [
+     "Year",
+     "Quarter",
+     "Month",
+     "Date"
+    ]
+   },
+   "columns": [
+    {
+     "name": "Date",
+     "source": "date",
+     "type": "date",
+     "key": true,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Year",
+     "source": "year",
+     "type": "int",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Quarter",
+     "source": "quarter",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Month",
+     "source": "month",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": "Month start"
+    },
+    {
+     "name": "Month start",
+     "source": "month_start",
+     "type": "date",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Year-month",
+     "source": "year_month",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Closed month",
+     "source": "is_closed_month",
+     "type": "bool",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    }
+   ]
+  },
+  {
+   "name": "Site",
+   "source": "dim_site",
+   "about": "Gas plant, oil field and head office. Row-level security filters this table.",
+   "dateColumn": null,
+   "hierarchies": {},
+   "columns": [
+    {
+     "name": "Site id",
+     "source": "site_id",
+     "type": "text",
+     "key": true,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Site",
+     "source": "site",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Company",
+     "source": "company",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Company code",
+     "source": "company_code",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Plant code",
+     "source": "plant_code",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    }
+   ]
+  },
+  {
+   "name": "Account",
+   "source": "dim_account",
+   "about": "G/L accounts with the reporting line finance agreed.",
+   "dateColumn": null,
+   "hierarchies": {
+    "Statement lines": [
+     "Statement",
+     "Category",
+     "Account"
+    ]
+   },
+   "columns": [
+    {
+     "name": "GL account",
+     "source": "gl_account",
+     "type": "text",
+     "key": true,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Account",
+     "source": "account",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Category",
+     "source": "category",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Statement",
+     "source": "statement",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    }
+   ]
+  },
+  {
+   "name": "Cost center",
+   "source": "dim_cost_center",
+   "about": "Who spends the money.",
+   "dateColumn": null,
+   "hierarchies": {},
+   "columns": [
+    {
+     "name": "Cost center id",
+     "source": "cost_center",
+     "type": "text",
+     "key": true,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Cost center",
+     "source": "cost_center_name",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Department",
+     "source": "department",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    }
+   ]
+  },
+  {
+   "name": "Supplier",
+   "source": "dim_supplier",
+   "about": "Supplier master from LFA1.",
+   "dateColumn": null,
+   "hierarchies": {},
+   "columns": [
+    {
+     "name": "Supplier id",
+     "source": "supplier_id",
+     "type": "text",
+     "key": true,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Supplier",
+     "source": "supplier",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Country",
+     "source": "country",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Industry",
+     "source": "industry",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    }
+   ]
+  },
+  {
+   "name": "Material",
+   "source": "dim_material",
+   "about": "Material master. A critical spare stops production when it is missing.",
+   "dateColumn": null,
+   "hierarchies": {},
+   "columns": [
+    {
+     "name": "Material id",
+     "source": "material_id",
+     "type": "text",
+     "key": true,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Material",
+     "source": "material",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Material group",
+     "source": "material_group",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Critical spare",
+     "source": "is_critical",
+     "type": "bool",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Planned days",
+     "source": "planned_days",
+     "type": "int",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    }
+   ]
+  },
+  {
+   "name": "Equipment",
+   "source": "dim_equipment",
+   "about": "Equipment master with the tag people use on site.",
+   "dateColumn": null,
+   "hierarchies": {},
+   "columns": [
+    {
+     "name": "Equipment id",
+     "source": "equipment_id",
+     "type": "text",
+     "key": true,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Tag",
+     "source": "tag",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Equipment",
+     "source": "equipment",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Equipment class",
+     "source": "equipment_class",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Functional location",
+     "source": "functional_location",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Criticality",
+     "source": "criticality",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    }
+   ]
+  },
+  {
+   "name": "Journal",
+   "source": "fact_journal",
+   "about": "Universal journal, one row per line item. Cost is positive, revenue negative, as in the ledger.",
+   "dateColumn": null,
+   "hierarchies": {},
+   "columns": [
+    {
+     "name": "Posting date",
+     "source": "posting_date",
+     "type": "date",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Site id",
+     "source": "site_id",
+     "type": "text",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "GL account",
+     "source": "gl_account",
+     "type": "text",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Cost center id",
+     "source": "cost_center",
+     "type": "text",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Supplier id",
+     "source": "supplier_id",
+     "type": "text",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Material id",
+     "source": "material_id",
+     "type": "text",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Document no",
+     "source": "document_no",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Order no",
+     "source": "order_no",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "PO no",
+     "source": "po_no",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Item text",
+     "source": "item_text",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Amount USD",
+     "source": "amount_usd",
+     "type": "decimal",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    }
+   ]
+  },
+  {
+   "name": "Budget",
+   "source": "fact_budget",
+   "about": "Monthly budget by site and account.",
+   "dateColumn": null,
+   "hierarchies": {},
+   "columns": [
+    {
+     "name": "Month start",
+     "source": "month_start",
+     "type": "date",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Site id",
+     "source": "site_id",
+     "type": "text",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "GL account",
+     "source": "gl_account",
+     "type": "text",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Budget USD",
+     "source": "budget_usd",
+     "type": "decimal",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    }
+   ]
+  },
+  {
+   "name": "PO line",
+   "source": "fact_po_line",
+   "about": "One row per purchase order item with every date that matters.",
+   "dateColumn": null,
+   "hierarchies": {},
+   "columns": [
+    {
+     "name": "PO no",
+     "source": "po_no",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "PO item",
+     "source": "po_item",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Line type",
+     "source": "line_type",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "PO date",
+     "source": "po_date",
+     "type": "date",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Promised date",
+     "source": "promised_date",
+     "type": "date",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Rescheduled date",
+     "source": "rescheduled_date",
+     "type": "date",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Need-by date",
+     "source": "need_by_date",
+     "type": "date",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Received date",
+     "source": "received_date",
+     "type": "date",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Supplier id",
+     "source": "supplier_id",
+     "type": "text",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Material id",
+     "source": "material_id",
+     "type": "text",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Site id",
+     "source": "site_id",
+     "type": "text",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Critical",
+     "source": "is_critical",
+     "type": "bool",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Open",
+     "source": "is_open",
+     "type": "bool",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Due",
+     "source": "is_due",
+     "type": "bool",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Late",
+     "source": "is_late",
+     "type": "bool",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Late after rescheduling",
+     "source": "is_late_after_reschedule",
+     "type": "bool",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Misses need-by date",
+     "source": "misses_need_by",
+     "type": "bool",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Days late",
+     "source": "days_late",
+     "type": "int",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Net value USD",
+     "source": "net_value_usd",
+     "type": "decimal",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    }
+   ]
+  },
+  {
+   "name": "Production",
+   "source": "fact_production",
+   "about": "Daily production by site and product in its own unit and in boe.",
+   "dateColumn": null,
+   "hierarchies": {},
+   "columns": [
+    {
+     "name": "Production date",
+     "source": "date",
+     "type": "date",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Site id",
+     "source": "site_id",
+     "type": "text",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Product",
+     "source": "product",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Unit",
+     "source": "uom",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Volume",
+     "source": "volume",
+     "type": "decimal",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Produced boe quantity",
+     "source": "produced_boe",
+     "type": "decimal",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Flared gas MMscf",
+     "source": "flared_mmscf",
+     "type": "decimal",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    }
+   ]
+  },
+  {
+   "name": "Deferment",
+   "source": "fact_deferment",
+   "about": "Production that was possible and did not happen, by cause and machine.",
+   "dateColumn": null,
+   "hierarchies": {},
+   "columns": [
+    {
+     "name": "Deferment date",
+     "source": "date",
+     "type": "date",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Site id",
+     "source": "site_id",
+     "type": "text",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Equipment id",
+     "source": "equipment_id",
+     "type": "text",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Reason",
+     "source": "reason",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Deferred boe quantity",
+     "source": "deferred_boe",
+     "type": "decimal",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    }
+   ]
+  },
+  {
+   "name": "Maintenance order",
+   "source": "fact_maintenance_order",
+   "about": "Preventive and breakdown orders with downtime and cost.",
+   "dateColumn": null,
+   "hierarchies": {},
+   "columns": [
+    {
+     "name": "Order no",
+     "source": "order_no",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Order text",
+     "source": "order_text",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Site id",
+     "source": "site_id",
+     "type": "text",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Equipment id",
+     "source": "equipment_id",
+     "type": "text",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Created date",
+     "source": "created_date",
+     "type": "date",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Due date",
+     "source": "due_date",
+     "type": "date",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Completed date",
+     "source": "completed_date",
+     "type": "date",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Order type",
+     "source": "order_type",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Compliance",
+     "source": "compliance",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Hours down",
+     "source": "downtime_hours",
+     "type": "decimal",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Order cost USD",
+     "source": "cost_usd",
+     "type": "decimal",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    }
+   ]
+  },
+  {
+   "name": "Safety event",
+   "source": "fact_safety_event",
+   "about": "Near misses, injuries and spills.",
+   "dateColumn": null,
+   "hierarchies": {},
+   "columns": [
+    {
+     "name": "Incident no",
+     "source": "incident_no",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Event date",
+     "source": "date",
+     "type": "date",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Site id",
+     "source": "site_id",
+     "type": "text",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Event type",
+     "source": "event_type",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Workforce",
+     "source": "workforce",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Recordable",
+     "source": "is_recordable",
+     "type": "bool",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Lost time",
+     "source": "is_lost_time",
+     "type": "bool",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    }
+   ]
+  },
+  {
+   "name": "Exposure hours",
+   "source": "fact_exposure_hours",
+   "about": "Hours worked by employees and contractors.",
+   "dateColumn": null,
+   "hierarchies": {},
+   "columns": [
+    {
+     "name": "Month start",
+     "source": "month_start",
+     "type": "date",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Site id",
+     "source": "site_id",
+     "type": "text",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Workforce",
+     "source": "workforce",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Hours",
+     "source": "hours",
+     "type": "decimal",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    }
+   ]
+  },
+  {
+   "name": "Workforce",
+   "source": "fact_workforce",
+   "about": "Month-end headcount, base pay and overtime by job family. No names.",
+   "dateColumn": null,
+   "hierarchies": {},
+   "columns": [
+    {
+     "name": "Month start",
+     "source": "month_start",
+     "type": "date",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Site id",
+     "source": "site_id",
+     "type": "text",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Job family",
+     "source": "job_family",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "UAE national",
+     "source": "is_uae_national",
+     "type": "bool",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "People",
+     "source": "headcount",
+     "type": "int",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Base salary USD",
+     "source": "base_salary_usd",
+     "type": "decimal",
+     "key": false,
+     "hidden": true,
+     "confidential": true,
+     "sort": null
+    },
+    {
+     "name": "Overtime worked",
+     "source": "overtime_hours",
+     "type": "decimal",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    }
+   ]
+  },
+  {
+   "name": "Quality rule",
+   "source": "fact_quality_result",
+   "about": "Result of every data quality rule in the last run.",
+   "dateColumn": null,
+   "hierarchies": {},
+   "columns": [
+    {
+     "name": "Rule id",
+     "source": "rule_id",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Rule",
+     "source": "rule",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Owner",
+     "source": "owner",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Severity",
+     "source": "severity",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Status",
+     "source": "status",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Rows checked",
+     "source": "checked_rows",
+     "type": "int",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Rows failed",
+     "source": "failed_rows",
+     "type": "int",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Examples",
+     "source": "examples",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    }
+   ]
+  },
+  {
+   "name": "Spare risk",
+   "source": "fact_spare_risk",
+   "about": "Open critical spares and the chance that each arrives by its need-by date.",
+   "dateColumn": null,
+   "hierarchies": {},
+   "columns": [
+    {
+     "name": "PO no",
+     "source": "po_no",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "PO item",
+     "source": "po_item",
+     "type": "text",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Supplier id",
+     "source": "supplier_id",
+     "type": "text",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Material id",
+     "source": "material_id",
+     "type": "text",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Site id",
+     "source": "site_id",
+     "type": "text",
+     "key": false,
+     "hidden": true,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Need-by date",
+     "source": "need_by_date",
+     "type": "date",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    },
+    {
+     "name": "Chance on time",
+     "source": "chance_on_time",
+     "type": "decimal",
+     "key": false,
+     "hidden": false,
+     "confidential": false,
+     "sort": null
+    }
+   ]
+  }
+ ],
+ "relationships": [
+  {
+   "many_table": "Journal",
+   "many_column": "Posting date",
+   "one_table": "Date",
+   "one_column": "Date",
+   "active": true
+  },
+  {
+   "many_table": "Journal",
+   "many_column": "Site id",
+   "one_table": "Site",
+   "one_column": "Site id",
+   "active": true
+  },
+  {
+   "many_table": "Journal",
+   "many_column": "GL account",
+   "one_table": "Account",
+   "one_column": "GL account",
+   "active": true
+  },
+  {
+   "many_table": "Journal",
+   "many_column": "Cost center id",
+   "one_table": "Cost center",
+   "one_column": "Cost center id",
+   "active": true
+  },
+  {
+   "many_table": "Journal",
+   "many_column": "Supplier id",
+   "one_table": "Supplier",
+   "one_column": "Supplier id",
+   "active": true
+  },
+  {
+   "many_table": "Journal",
+   "many_column": "Material id",
+   "one_table": "Material",
+   "one_column": "Material id",
+   "active": true
+  },
+  {
+   "many_table": "Budget",
+   "many_column": "Month start",
+   "one_table": "Date",
+   "one_column": "Date",
+   "active": true
+  },
+  {
+   "many_table": "Budget",
+   "many_column": "Site id",
+   "one_table": "Site",
+   "one_column": "Site id",
+   "active": true
+  },
+  {
+   "many_table": "Budget",
+   "many_column": "GL account",
+   "one_table": "Account",
+   "one_column": "GL account",
+   "active": true
+  },
+  {
+   "many_table": "PO line",
+   "many_column": "Promised date",
+   "one_table": "Date",
+   "one_column": "Date",
+   "active": true
+  },
+  {
+   "many_table": "PO line",
+   "many_column": "PO date",
+   "one_table": "Date",
+   "one_column": "Date",
+   "active": false
+  },
+  {
+   "many_table": "PO line",
+   "many_column": "Received date",
+   "one_table": "Date",
+   "one_column": "Date",
+   "active": false
+  },
+  {
+   "many_table": "PO line",
+   "many_column": "Site id",
+   "one_table": "Site",
+   "one_column": "Site id",
+   "active": true
+  },
+  {
+   "many_table": "PO line",
+   "many_column": "Supplier id",
+   "one_table": "Supplier",
+   "one_column": "Supplier id",
+   "active": true
+  },
+  {
+   "many_table": "PO line",
+   "many_column": "Material id",
+   "one_table": "Material",
+   "one_column": "Material id",
+   "active": true
+  },
+  {
+   "many_table": "Production",
+   "many_column": "Production date",
+   "one_table": "Date",
+   "one_column": "Date",
+   "active": true
+  },
+  {
+   "many_table": "Production",
+   "many_column": "Site id",
+   "one_table": "Site",
+   "one_column": "Site id",
+   "active": true
+  },
+  {
+   "many_table": "Deferment",
+   "many_column": "Deferment date",
+   "one_table": "Date",
+   "one_column": "Date",
+   "active": true
+  },
+  {
+   "many_table": "Deferment",
+   "many_column": "Site id",
+   "one_table": "Site",
+   "one_column": "Site id",
+   "active": true
+  },
+  {
+   "many_table": "Deferment",
+   "many_column": "Equipment id",
+   "one_table": "Equipment",
+   "one_column": "Equipment id",
+   "active": true
+  },
+  {
+   "many_table": "Maintenance order",
+   "many_column": "Created date",
+   "one_table": "Date",
+   "one_column": "Date",
+   "active": true
+  },
+  {
+   "many_table": "Maintenance order",
+   "many_column": "Due date",
+   "one_table": "Date",
+   "one_column": "Date",
+   "active": false
+  },
+  {
+   "many_table": "Maintenance order",
+   "many_column": "Site id",
+   "one_table": "Site",
+   "one_column": "Site id",
+   "active": true
+  },
+  {
+   "many_table": "Maintenance order",
+   "many_column": "Equipment id",
+   "one_table": "Equipment",
+   "one_column": "Equipment id",
+   "active": true
+  },
+  {
+   "many_table": "Safety event",
+   "many_column": "Event date",
+   "one_table": "Date",
+   "one_column": "Date",
+   "active": true
+  },
+  {
+   "many_table": "Safety event",
+   "many_column": "Site id",
+   "one_table": "Site",
+   "one_column": "Site id",
+   "active": true
+  },
+  {
+   "many_table": "Exposure hours",
+   "many_column": "Month start",
+   "one_table": "Date",
+   "one_column": "Date",
+   "active": true
+  },
+  {
+   "many_table": "Exposure hours",
+   "many_column": "Site id",
+   "one_table": "Site",
+   "one_column": "Site id",
+   "active": true
+  },
+  {
+   "many_table": "Workforce",
+   "many_column": "Month start",
+   "one_table": "Date",
+   "one_column": "Date",
+   "active": true
+  },
+  {
+   "many_table": "Workforce",
+   "many_column": "Site id",
+   "one_table": "Site",
+   "one_column": "Site id",
+   "active": true
+  },
+  {
+   "many_table": "Spare risk",
+   "many_column": "Site id",
+   "one_table": "Site",
+   "one_column": "Site id",
+   "active": true
+  },
+  {
+   "many_table": "Spare risk",
+   "many_column": "Supplier id",
+   "one_table": "Supplier",
+   "one_column": "Supplier id",
+   "active": true
+  },
+  {
+   "many_table": "Spare risk",
+   "many_column": "Material id",
+   "one_table": "Material",
+   "one_column": "Material id",
+   "active": true
+  }
+ ],
+ "roles": [
+  {
+   "name": "Executive",
+   "about": "Board and leadership team. Every site, no individual pay data.",
+   "rows": "TRUE()",
+   "hide": [
+    "Workforce[Base salary USD]"
+   ]
+  },
+  {
+   "name": "Site manager",
+   "about": "One or more sites, taken from the Access table by sign-in name.",
+   "rows": "'Site'[Site id] IN CALCULATETABLE(VALUES('Access'[Site id]), 'Access'[User] = USERPRINCIPALNAME())",
+   "hide": [
+    "Workforce[Base salary USD]"
+   ]
+  },
+  {
+   "name": "Supply chain",
+   "about": "Orders, suppliers and maintenance at every site. People data is out of scope.",
+   "rows": "TRUE()",
+   "hide": [
+    "Workforce"
+   ]
+  },
+  {
+   "name": "HR business partner",
+   "about": "People data at every site, including pay by job family.",
+   "rows": "TRUE()",
+   "hide": []
+  }
+ ],
+ "kpis": [
+  {
+   "name": "Revenue",
+   "folder": "Finance",
+   "owner": "Financial controller",
+   "format": "usd",
+   "better": "up",
+   "num": "revenue",
+   "definition": "Sales of gas, condensate, LPG and crude oil, before royalty and tax.",
+   "rule": "The ledger stores revenue as a negative number. The sign is turned here, once, and nowhere else.",
+   "source": "ACDOCA, accounts 41000100 to 41000400",
+   "dax": "-1 * CALCULATE(SUM('Journal'[Amount USD]), KEEPFILTERS('Account'[Statement] = \"Revenue\"))",
+   "formatString": "$#,0;-$#,0;$#,0",
+   "sql": "SUM(revenue)"
+  },
+  {
+   "name": "Lifting cost",
+   "folder": "Finance",
+   "owner": "Financial controller",
+   "format": "usd",
+   "better": "down",
+   "num": "lifting_cost",
+   "definition": "Cash cost of producing at the two sites. Head office, depreciation and royalty are left out.",
+   "rule": "Accounts are mapped to reporting lines in one table owned by finance, not inside the report.",
+   "source": "ACDOCA, accounts 65010000 to 65100000",
+   "dax": "CALCULATE(SUM('Journal'[Amount USD]), KEEPFILTERS('Account'[Statement] = \"Lifting cost\"))",
+   "formatString": "$#,0;-$#,0;$#,0",
+   "sql": "SUM(lifting_cost)"
+  },
+  {
+   "name": "Head office cost",
+   "folder": "Finance",
+   "owner": "Financial controller",
+   "format": "usd",
+   "better": "down",
+   "num": "ga_cost",
+   "definition": "Salaries, professional fees, IT and travel at head office.",
+   "rule": "Posted in dirhams and converted by SAP at the peg of 3.6725.",
+   "source": "ACDOCA, accounts 66010000 to 66040000",
+   "dax": "CALCULATE(SUM('Journal'[Amount USD]), KEEPFILTERS('Account'[Statement] = \"G&A\"))",
+   "formatString": "$#,0;-$#,0;$#,0",
+   "sql": "SUM(ga_cost)"
+  },
+  {
+   "name": "Operating result",
+   "folder": "Finance",
+   "owner": "Financial controller",
+   "format": "usd",
+   "better": "up",
+   "derived": "revenue - lifting_cost - ga_cost",
+   "definition": "Revenue less lifting cost and head office cost.",
+   "rule": "Built from the three measures above, so it can never disagree with them.",
+   "source": "ACDOCA",
+   "dax": "[Revenue] - [Lifting cost] - [Head office cost]",
+   "formatString": "$#,0;-$#,0;$#,0",
+   "sql": "COALESCE(SUM(revenue), 0) - COALESCE(SUM(lifting_cost), 0) - COALESCE(SUM(ga_cost), 0)"
+  },
+  {
+   "name": "Lifting cost budget",
+   "folder": "Finance",
+   "owner": "Financial controller",
+   "format": "usd",
+   "better": "none",
+   "num": "lifting_budget",
+   "definition": "Approved monthly budget for the same accounts and sites.",
+   "rule": "Stored on the first day of the month, so a part of a month shows the whole month's budget or none.",
+   "source": "Planning file, finance",
+   "dax": "CALCULATE(SUM('Budget'[Budget USD]), KEEPFILTERS('Account'[Statement] = \"Lifting cost\"))",
+   "formatString": "$#,0;-$#,0;$#,0",
+   "sql": "SUM(lifting_budget)"
+  },
+  {
+   "name": "Lifting cost over budget",
+   "folder": "Finance",
+   "owner": "Financial controller",
+   "format": "usd",
+   "better": "down",
+   "derived": "lifting_cost - lifting_budget",
+   "definition": "Actual minus budget. Positive means overspent.",
+   "rule": "One sign convention for every cost variance in the report.",
+   "source": "ACDOCA and planning file",
+   "dax": "[Lifting cost] - [Lifting cost budget]",
+   "formatString": "$#,0;-$#,0;$#,0",
+   "sql": "COALESCE(SUM(lifting_cost), 0) - COALESCE(SUM(lifting_budget), 0)"
+  },
+  {
+   "name": "Lifting cost over budget %",
+   "folder": "Finance",
+   "owner": "Financial controller",
+   "format": "percent",
+   "better": "down",
+   "derived": "(lifting_cost - lifting_budget) / lifting_budget",
+   "definition": "Overspend as a share of budget.",
+   "rule": "Blank when there is no budget.",
+   "source": "ACDOCA and planning file",
+   "dax": "DIVIDE([Lifting cost over budget], [Lifting cost budget])",
+   "formatString": "0.0%",
+   "sql": "((COALESCE(SUM(lifting_cost), 0) - COALESCE(SUM(lifting_budget), 0)) ) / NULLIF( SUM(lifting_budget), 0)"
+  },
+  {
+   "name": "Lifting cost per boe",
+   "folder": "Finance",
+   "owner": "Financial controller",
+   "format": "usd2",
+   "better": "down",
+   "num": "lifting_cost",
+   "den": "produced_boe",
+   "definition": "Lifting cost divided by barrels of oil equivalent produced in the same period.",
+   "rule": "6 Mscf of gas counts as one barrel, one tonne of LPG as 7.6. A total divides the two totals; it is not an average of months.",
+   "source": "ACDOCA over hydrocarbon allocation",
+   "dax": "DIVIDE([Lifting cost], [Produced boe])",
+   "formatString": "$#,0.00;-$#,0.00;$#,0.00",
+   "sql": "1.0 * (SUM(lifting_cost)) / NULLIF(SUM(produced_boe), 0)"
+  },
+  {
+   "name": "Unit cost change",
+   "folder": "Finance",
+   "owner": "Financial controller",
+   "format": "usd2",
+   "better": "down",
+   "check": "unit_cost_change",
+   "definition": "Lifting cost per boe minus the month before.",
+   "rule": "Compares with the previous calendar month, whatever period is on the page.",
+   "source": "ACDOCA over hydrocarbon allocation",
+   "dax": "VAR Before = CALCULATE([Lifting cost per boe], DATEADD('Date'[Date], -1, MONTH))\nRETURN IF(ISBLANK(Before) || ISBLANK([Lifting cost per boe]), BLANK(), [Lifting cost per boe] - Before)",
+   "formatString": "$#,0.00;-$#,0.00;$#,0.00",
+   "sql": null
+  },
+  {
+   "name": "Unit cost change from spending",
+   "folder": "Finance",
+   "owner": "Financial controller",
+   "format": "usd2",
+   "better": "down",
+   "check": "unit_cost_spend",
+   "definition": "The part of the change caused by spending more or less, at this month's volume.",
+   "rule": "Spending part plus volume part equals the whole change, with nothing left over.",
+   "source": "ACDOCA over hydrocarbon allocation",
+   "dax": "VAR CostBefore = CALCULATE([Lifting cost], DATEADD('Date'[Date], -1, MONTH))\nRETURN IF(ISBLANK(CostBefore), BLANK(), DIVIDE([Lifting cost] - CostBefore, [Produced boe]))",
+   "formatString": "$#,0.00;-$#,0.00;$#,0.00",
+   "sql": null
+  },
+  {
+   "name": "Unit cost change from volume",
+   "folder": "Finance",
+   "owner": "Financial controller",
+   "format": "usd2",
+   "better": "down",
+   "check": "unit_cost_volume",
+   "definition": "The part caused by spreading last month's cost over more or fewer barrels.",
+   "rule": "A shutdown raises unit cost even when nobody spends a dollar more. This measure shows how much.",
+   "source": "ACDOCA over hydrocarbon allocation",
+   "dax": "VAR CostBefore = CALCULATE([Lifting cost], DATEADD('Date'[Date], -1, MONTH))\nVAR VolumeBefore = CALCULATE([Produced boe], DATEADD('Date'[Date], -1, MONTH))\nRETURN IF(ISBLANK(CostBefore) || ISBLANK([Produced boe]), BLANK(), DIVIDE(CostBefore, [Produced boe]) - DIVIDE(CostBefore, VolumeBefore))",
+   "formatString": "$#,0.00;-$#,0.00;$#,0.00",
+   "sql": null
+  },
+  {
+   "name": "Revenue year to date",
+   "folder": "Finance",
+   "owner": "Financial controller",
+   "format": "usd",
+   "better": "up",
+   "check": "revenue_ytd",
+   "definition": "Revenue from 1 January to the last day in view.",
+   "rule": "The financial year is the calendar year.",
+   "source": "ACDOCA",
+   "dax": "TOTALYTD([Revenue], 'Date'[Date])",
+   "formatString": "$#,0;-$#,0;$#,0",
+   "sql": null
+  },
+  {
+   "name": "Produced boe",
+   "folder": "Operations",
+   "owner": "Hydrocarbon accounting",
+   "format": "number",
+   "better": "up",
+   "num": "produced_boe",
+   "definition": "Gas, condensate, LPG and crude oil in barrels of oil equivalent.",
+   "rule": "Conversion factors live in one table with a validity date.",
+   "source": "Hydrocarbon allocation, daily",
+   "dax": "SUM('Production'[Produced boe quantity])",
+   "formatString": "#,0",
+   "sql": "SUM(produced_boe)"
+  },
+  {
+   "name": "Production per day",
+   "folder": "Operations",
+   "owner": "Hydrocarbon accounting",
+   "format": "number",
+   "better": "up",
+   "check": "production_per_day",
+   "definition": "Produced boe divided by the days with a production report.",
+   "rule": "A shut-in day counts as a day. A day not reported yet does not.",
+   "source": "Hydrocarbon allocation, daily",
+   "dax": "DIVIDE([Produced boe], DISTINCTCOUNT('Production'[Production date]))",
+   "formatString": "#,0",
+   "sql": null
+  },
+  {
+   "name": "Deferred boe",
+   "folder": "Operations",
+   "owner": "Hydrocarbon accounting",
+   "format": "number",
+   "better": "down",
+   "num": "deferred_boe",
+   "definition": "Production that was possible and did not happen, from the deferment log.",
+   "rule": "The log records gas. Condensate and LPG lost with it are added in proportion.",
+   "source": "Deferment log and hydrocarbon allocation",
+   "dax": "SUM('Deferment'[Deferred boe quantity])",
+   "formatString": "#,0",
+   "sql": "SUM(deferred_boe)"
+  },
+  {
+   "name": "Production efficiency",
+   "folder": "Operations",
+   "owner": "Operations manager",
+   "format": "percent",
+   "better": "up",
+   "num": "produced_boe",
+   "den": "produced_boe + deferred_boe",
+   "definition": "Produced boe as a share of what could have been produced.",
+   "rule": "Planned and unplanned losses both count.",
+   "source": "Hydrocarbon allocation and deferment log",
+   "dax": "DIVIDE([Produced boe], [Produced boe] + [Deferred boe])",
+   "formatString": "0.0%",
+   "sql": "1.0 * (SUM(produced_boe)) / NULLIF(COALESCE(SUM(produced_boe), 0) + COALESCE(SUM(deferred_boe), 0), 0)"
+  },
+  {
+   "name": "Flared gas",
+   "folder": "Operations",
+   "owner": "HSE data steward",
+   "format": "number1",
+   "better": "down",
+   "num": "flared_mmscf",
+   "definition": "Gas burned at the flare, million standard cubic feet.",
+   "rule": "Readings that arrive in thousand scf are converted by a logged steward correction.",
+   "source": "Production report, daily",
+   "dax": "SUM('Production'[Flared gas MMscf])",
+   "formatString": "#,0.0",
+   "sql": "SUM(flared_mmscf)"
+  },
+  {
+   "name": "Flaring intensity",
+   "folder": "Operations",
+   "owner": "HSE data steward",
+   "format": "number1",
+   "better": "down",
+   "num": "1000000 * flared_mmscf",
+   "den": "produced_boe",
+   "definition": "Standard cubic feet flared for each boe produced.",
+   "rule": "Makes a small and a large site comparable.",
+   "source": "Production report, daily",
+   "dax": "DIVIDE([Flared gas] * 1000000, [Produced boe])",
+   "formatString": "#,0.0",
+   "sql": "1.0 * (1000000 * SUM(flared_mmscf)) / NULLIF(SUM(produced_boe), 0)"
+  },
+  {
+   "name": "Preventive maintenance compliance",
+   "zero": true,
+   "folder": "Maintenance",
+   "owner": "Maintenance planning",
+   "format": "percent",
+   "better": "up",
+   "num": "pm_on_time",
+   "den": "pm_due",
+   "definition": "Share of preventive orders completed no later than seven days after the due date.",
+   "rule": "Counted in the month they were due. Orders still inside the seven days are left out.",
+   "source": "AUFK, AFIH, AFKO",
+   "dax": "VAR OnTime = CALCULATE(COUNTROWS('Maintenance order'), 'Maintenance order'[Compliance] = \"On time\", USERELATIONSHIP('Maintenance order'[Due date], 'Date'[Date]))\nVAR Judged = CALCULATE(COUNTROWS('Maintenance order'), 'Maintenance order'[Compliance] IN {\"On time\", \"Late\"}, USERELATIONSHIP('Maintenance order'[Due date], 'Date'[Date]))\nRETURN DIVIDE(OnTime + 0, Judged)",
+   "formatString": "0.0%",
+   "sql": "1.0 * (COALESCE(SUM(pm_on_time), 0)) / NULLIF(SUM(pm_due), 0)"
+  },
+  {
+   "name": "Breakdown orders",
+   "folder": "Maintenance",
+   "owner": "Maintenance planning",
+   "format": "number",
+   "better": "down",
+   "num": "breakdowns",
+   "definition": "Corrective orders raised after a failure.",
+   "rule": "Counted in the month the order was created.",
+   "source": "AUFK, QMEL",
+   "dax": "CALCULATE(COUNTROWS('Maintenance order'), KEEPFILTERS('Maintenance order'[Order type] = \"Breakdown\"))",
+   "formatString": "#,0",
+   "sql": "SUM(breakdowns)"
+  },
+  {
+   "name": "Downtime hours",
+   "folder": "Maintenance",
+   "owner": "Maintenance planning",
+   "format": "number",
+   "better": "down",
+   "num": "downtime_hours",
+   "definition": "Hours a machine stood still, from the malfunction start and end in the notification.",
+   "rule": "Hours belong to the month the breakdown order was created.",
+   "source": "QMEL, QMIH",
+   "dax": "CALCULATE(SUM('Maintenance order'[Hours down]), KEEPFILTERS('Maintenance order'[Order type] = \"Breakdown\"))",
+   "formatString": "#,0",
+   "sql": "SUM(downtime_hours)"
+  },
+  {
+   "name": "Mean time to repair",
+   "folder": "Maintenance",
+   "owner": "Maintenance planning",
+   "format": "number1",
+   "better": "down",
+   "num": "downtime_hours",
+   "den": "breakdowns_down",
+   "definition": "Downtime hours per breakdown that stopped the machine.",
+   "rule": "Breakdowns without downtime are left out, otherwise small defects hide long repairs.",
+   "source": "QMEL, QMIH",
+   "dax": "DIVIDE([Downtime hours], CALCULATE([Breakdown orders], 'Maintenance order'[Hours down] > 0))",
+   "formatString": "#,0.0",
+   "sql": "1.0 * (SUM(downtime_hours)) / NULLIF(SUM(breakdowns_down), 0)"
+  },
+  {
+   "name": "Maintenance cost",
+   "folder": "Maintenance",
+   "owner": "Maintenance planning",
+   "format": "usd",
+   "better": "down",
+   "num": "maintenance_cost",
+   "definition": "Lifting cost posted to a maintenance order.",
+   "rule": "Taken from the ledger, not from the order's planned cost.",
+   "source": "ACDOCA with order number",
+   "dax": "CALCULATE([Lifting cost], FILTER('Journal', NOT ISBLANK('Journal'[Order no])))",
+   "formatString": "$#,0;-$#,0;$#,0",
+   "sql": "SUM(maintenance_cost)"
+  },
+  {
+   "name": "On-time delivery",
+   "zero": true,
+   "folder": "Supply chain",
+   "owner": "Procurement",
+   "format": "percent",
+   "better": "up",
+   "num": "po_on_time",
+   "den": "po_due",
+   "definition": "Share of stock order lines that arrived by the first promised date.",
+   "rule": "Measured on the first promise (SLFDT). An open line past its promise counts as late.",
+   "source": "EKPO, EKET, EKBE",
+   "dax": "VAR Due = CALCULATE(COUNTROWS('PO line'), 'PO line'[Due] = TRUE(), 'PO line'[Line type] = \"Stock\")\nVAR InTime = CALCULATE(COUNTROWS('PO line'), 'PO line'[Due] = TRUE(), 'PO line'[Line type] = \"Stock\", 'PO line'[Late] = FALSE())\nRETURN DIVIDE(InTime + 0, Due)",
+   "formatString": "0.0%",
+   "sql": "1.0 * (COALESCE(SUM(po_on_time), 0)) / NULLIF(SUM(po_due), 0)"
+  },
+  {
+   "name": "On-time delivery after rescheduling",
+   "zero": true,
+   "folder": "Supply chain",
+   "owner": "Procurement",
+   "format": "percent",
+   "better": "none",
+   "num": "po_on_time_moved",
+   "den": "po_due",
+   "definition": "The same share measured on the latest agreed date.",
+   "rule": "Shown only next to the first one. Moving the date (EINDT) is how a late line stops looking late.",
+   "source": "EKPO, EKET, EKBE",
+   "dax": "VAR Due = CALCULATE(COUNTROWS('PO line'), 'PO line'[Due] = TRUE(), 'PO line'[Line type] = \"Stock\")\nVAR InTime = CALCULATE(COUNTROWS('PO line'), 'PO line'[Due] = TRUE(), 'PO line'[Line type] = \"Stock\", 'PO line'[Late after rescheduling] = FALSE())\nRETURN DIVIDE(InTime + 0, Due)",
+   "formatString": "0.0%",
+   "sql": "1.0 * (COALESCE(SUM(po_on_time_moved), 0)) / NULLIF(SUM(po_due), 0)"
+  },
+  {
+   "name": "Average days late",
+   "folder": "Supply chain",
+   "owner": "Procurement",
+   "format": "number1",
+   "better": "down",
+   "num": "days_late",
+   "den": "po_late",
+   "definition": "Days past the first promise, for late lines only.",
+   "rule": "Lines on time are left out, so early deliveries cannot cancel late ones.",
+   "source": "EKET, EKBE",
+   "dax": "CALCULATE(AVERAGE('PO line'[Days late]), 'PO line'[Late] = TRUE(), 'PO line'[Due] = TRUE(), 'PO line'[Line type] = \"Stock\")",
+   "formatString": "#,0.0",
+   "sql": "1.0 * (SUM(days_late)) / NULLIF(SUM(po_late), 0)"
+  },
+  {
+   "name": "Open order value",
+   "folder": "Supply chain",
+   "owner": "Procurement",
+   "format": "usd",
+   "better": "none",
+   "num": "open_po_value",
+   "definition": "Value of order lines that have not been delivered in full.",
+   "rule": "Placed in the month of the first promised date.",
+   "source": "EKPO, EKBE",
+   "dax": "CALCULATE(SUM('PO line'[Net value USD]), 'PO line'[Open] = TRUE())",
+   "formatString": "$#,0;-$#,0;$#,0",
+   "sql": "SUM(open_po_value)"
+  },
+  {
+   "name": "Ordered value",
+   "folder": "Supply chain",
+   "owner": "Procurement",
+   "format": "usd",
+   "better": "none",
+   "num": "ordered_value",
+   "definition": "Value of order lines by the date the order was placed.",
+   "rule": "Uses the order date instead of the promised date.",
+   "source": "EKKO, EKPO",
+   "dax": "CALCULATE(SUM('PO line'[Net value USD]), USERELATIONSHIP('PO line'[PO date], 'Date'[Date]))",
+   "formatString": "$#,0;-$#,0;$#,0",
+   "sql": "SUM(ordered_value)"
+  },
+  {
+   "name": "Critical spares past need-by date",
+   "folder": "Supply chain",
+   "owner": "Maintenance planning",
+   "format": "number",
+   "better": "down",
+   "num": "critical_missing",
+   "definition": "Open order lines for critical spares whose need-by date has passed.",
+   "rule": "The need-by date comes from the reservation of the maintenance order, not from the purchase order.",
+   "source": "EKPO, RESB, MARC",
+   "dax": "CALCULATE(COUNTROWS('PO line'), 'PO line'[Critical] = TRUE(), 'PO line'[Open] = TRUE(), 'PO line'[Misses need-by date] = TRUE())",
+   "formatString": "#,0",
+   "sql": "SUM(critical_missing)"
+  },
+  {
+   "name": "Hours worked",
+   "folder": "HSE",
+   "owner": "HSE data steward",
+   "format": "number",
+   "better": "none",
+   "num": "exposure_hours",
+   "definition": "Hours worked by employees and contractors together.",
+   "rule": "Contractors carry most of the exposure and are always included.",
+   "source": "HSE monthly return",
+   "dax": "SUM('Exposure hours'[Hours])",
+   "formatString": "#,0",
+   "sql": "SUM(exposure_hours)"
+  },
+  {
+   "name": "Recordable injuries",
+   "folder": "HSE",
+   "owner": "HSE data steward",
+   "format": "number",
+   "better": "down",
+   "num": "recordables",
+   "definition": "Medical treatment, restricted work and lost time injuries.",
+   "rule": "First aid cases are counted separately.",
+   "source": "SAP EHS incident log",
+   "dax": "CALCULATE(COUNTROWS('Safety event'), 'Safety event'[Recordable] = TRUE())",
+   "formatString": "#,0",
+   "sql": "SUM(recordables)"
+  },
+  {
+   "name": "TRIR",
+   "folder": "HSE",
+   "owner": "HSE data steward",
+   "format": "number2",
+   "better": "down",
+   "num": "1000000 * recordables",
+   "den": "exposure_hours",
+   "definition": "Total recordable injury rate, recordable injuries per million hours worked.",
+   "rule": "Per million hours, as IOGP reports it. OSHA uses 200,000 hours, which gives a number five times smaller. A month without injuries shows 0, not an empty cell.",
+   "source": "SAP EHS incident log and HSE return",
+   "zero": true,
+   "dax": "DIVIDE(([Recordable injuries] + 0) * 1000000, [Hours worked])",
+   "formatString": "#,0.00",
+   "sql": "1.0 * (1000000 * COALESCE(SUM(recordables), 0)) / NULLIF(SUM(exposure_hours), 0)"
+  },
+  {
+   "name": "TRIR last 12 months",
+   "folder": "HSE",
+   "owner": "HSE data steward",
+   "format": "number2",
+   "better": "down",
+   "check": "trir_12m",
+   "definition": "TRIR over the twelve months ending with the last month in view.",
+   "rule": "One injury moves a monthly rate too much to say anything. Twelve months is the shortest window shown to the board.",
+   "source": "SAP EHS incident log and HSE return",
+   "dax": "CALCULATE([TRIR], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH))",
+   "formatString": "#,0.00",
+   "sql": null
+  },
+  {
+   "name": "Near misses per million hours",
+   "folder": "HSE",
+   "owner": "HSE data steward",
+   "format": "number1",
+   "better": "none",
+   "num": "1000000 * near_misses",
+   "den": "exposure_hours",
+   "definition": "Near misses reported per million hours worked.",
+   "rule": "More can mean more danger or better reporting, so it has no good or bad color.",
+   "source": "SAP EHS incident log and HSE return",
+   "zero": true,
+   "dax": "DIVIDE((CALCULATE(COUNTROWS('Safety event'), 'Safety event'[Event type] = \"Near miss\") + 0) * 1000000, [Hours worked])",
+   "formatString": "#,0.0",
+   "sql": "1.0 * (1000000 * COALESCE(SUM(near_misses), 0)) / NULLIF(SUM(exposure_hours), 0)"
+  },
+  {
+   "name": "Headcount",
+   "folder": "People",
+   "owner": "HR business partner",
+   "format": "number",
+   "better": "none",
+   "num": "headcount",
+   "semi_additive": true,
+   "definition": "Employees on the payroll at the end of the last month in view.",
+   "rule": "A quarter shows its last month. Adding three month-ends would count everybody three times.",
+   "source": "SuccessFactors, employee file",
+   "dax": "CALCULATE(SUM('Workforce'[People]), LASTDATE('Workforce'[Month start]))",
+   "formatString": "#,0",
+   "sql": "SUM(headcount)"
+  },
+  {
+   "name": "Emiratisation rate",
+   "zero": true,
+   "folder": "People",
+   "owner": "HR business partner",
+   "format": "percent",
+   "better": "up",
+   "num": "uae_nationals",
+   "den": "headcount",
+   "semi_additive": true,
+   "definition": "UAE nationals as a share of headcount at month end.",
+   "rule": "Same moment as headcount. The month is fixed first and nationals are picked second, otherwise a team without nationals would fall back to an older month.",
+   "source": "SuccessFactors, employee file",
+   "dax": "VAR Nationals = CALCULATE(CALCULATE(SUM('Workforce'[People]), KEEPFILTERS('Workforce'[UAE national] = TRUE())), LASTDATE('Workforce'[Month start]))\nRETURN DIVIDE(Nationals + 0, [Headcount])",
+   "formatString": "0.0%",
+   "sql": "1.0 * (COALESCE(SUM(uae_nationals), 0)) / NULLIF(SUM(headcount), 0)"
+  },
+  {
+   "name": "Overtime hours",
+   "folder": "People",
+   "owner": "HR business partner",
+   "format": "number",
+   "better": "down",
+   "num": "overtime_hours",
+   "definition": "Overtime worked by operations, maintenance and logistics staff.",
+   "rule": "Office staff are not paid overtime and are left out.",
+   "source": "Time management export",
+   "dax": "SUM('Workforce'[Overtime worked])",
+   "formatString": "#,0",
+   "sql": "SUM(overtime_hours)"
+  },
+  {
+   "name": "Average base salary",
+   "folder": "People",
+   "owner": "HR business partner",
+   "format": "usd",
+   "better": "none",
+   "num": "base_salary",
+   "den": "headcount",
+   "semi_additive": true,
+   "confidential": true,
+   "definition": "Monthly base salary per employee at month end.",
+   "rule": "Built on a column hidden by object-level security. Outside HR the measure does not exist.",
+   "source": "SuccessFactors, employee file",
+   "dax": "DIVIDE(CALCULATE(SUM('Workforce'[Base salary USD]), LASTDATE('Workforce'[Month start])), [Headcount])",
+   "formatString": "$#,0;-$#,0;$#,0",
+   "sql": "1.0 * (SUM(base_salary)) / NULLIF(SUM(headcount), 0)"
+  },
+  {
+   "name": "Quality rules passed",
+   "folder": "Data quality",
+   "owner": "Data platform",
+   "format": "percent",
+   "better": "up",
+   "check": "rules_passed",
+   "definition": "Share of data quality rules that found nothing wrong in the last run.",
+   "rule": "Shown on every page, so a reader knows how far to trust the numbers above it.",
+   "source": "Quality gate notebook",
+   "dax": "DIVIDE(CALCULATE(COUNTROWS('Quality rule'), 'Quality rule'[Status] = \"Pass\") + 0, COUNTROWS('Quality rule'))",
+   "formatString": "0.0%",
+   "sql": null
+  }
+ ],
+ "components": {
+  "revenue": {
+   "table": "fact_journal",
+   "date": "posting_date",
+   "value": "-SUM(f.amount_usd)",
+   "where": "a.statement = 'Revenue'",
+   "sql": "SELECT d.month_start, f.site_id, -SUM(f.amount_usd) AS value\nFROM gold.fact_journal f\nJOIN gold.dim_date d ON d.date = f.posting_date\nJOIN gold.dim_account a ON a.gl_account = f.gl_account\nWHERE a.statement = 'Revenue'\nGROUP BY d.month_start, f.site_id"
+  },
+  "lifting_cost": {
+   "table": "fact_journal",
+   "date": "posting_date",
+   "value": "SUM(f.amount_usd)",
+   "where": "a.statement = 'Lifting cost'",
+   "sql": "SELECT d.month_start, f.site_id, SUM(f.amount_usd) AS value\nFROM gold.fact_journal f\nJOIN gold.dim_date d ON d.date = f.posting_date\nJOIN gold.dim_account a ON a.gl_account = f.gl_account\nWHERE a.statement = 'Lifting cost'\nGROUP BY d.month_start, f.site_id"
+  },
+  "ga_cost": {
+   "table": "fact_journal",
+   "date": "posting_date",
+   "value": "SUM(f.amount_usd)",
+   "where": "a.statement = 'G&A'",
+   "sql": "SELECT d.month_start, f.site_id, SUM(f.amount_usd) AS value\nFROM gold.fact_journal f\nJOIN gold.dim_date d ON d.date = f.posting_date\nJOIN gold.dim_account a ON a.gl_account = f.gl_account\nWHERE a.statement = 'G&A'\nGROUP BY d.month_start, f.site_id"
+  },
+  "lifting_budget": {
+   "table": "fact_budget",
+   "date": "month_start",
+   "value": "SUM(f.budget_usd)",
+   "where": "a.statement = 'Lifting cost'",
+   "sql": "SELECT d.month_start, f.site_id, SUM(f.budget_usd) AS value\nFROM gold.fact_budget f\nJOIN gold.dim_date d ON d.date = f.month_start\nJOIN gold.dim_account a ON a.gl_account = f.gl_account\nWHERE a.statement = 'Lifting cost'\nGROUP BY d.month_start, f.site_id"
+  },
+  "maintenance_cost": {
+   "table": "fact_journal",
+   "date": "posting_date",
+   "value": "SUM(f.amount_usd)",
+   "where": "a.statement = 'Lifting cost' AND f.order_no IS NOT NULL",
+   "sql": "SELECT d.month_start, f.site_id, SUM(f.amount_usd) AS value\nFROM gold.fact_journal f\nJOIN gold.dim_date d ON d.date = f.posting_date\nJOIN gold.dim_account a ON a.gl_account = f.gl_account\nWHERE a.statement = 'Lifting cost' AND f.order_no IS NOT NULL\nGROUP BY d.month_start, f.site_id"
+  },
+  "produced_boe": {
+   "table": "fact_production",
+   "date": "date",
+   "value": "SUM(f.produced_boe)",
+   "sql": "SELECT d.month_start, f.site_id, SUM(f.produced_boe) AS value\nFROM gold.fact_production f\nJOIN gold.dim_date d ON d.date = f.date\nGROUP BY d.month_start, f.site_id"
+  },
+  "deferred_boe": {
+   "table": "fact_deferment",
+   "date": "date",
+   "value": "SUM(f.deferred_boe)",
+   "sql": "SELECT d.month_start, f.site_id, SUM(f.deferred_boe) AS value\nFROM gold.fact_deferment f\nJOIN gold.dim_date d ON d.date = f.date\nGROUP BY d.month_start, f.site_id"
+  },
+  "flared_mmscf": {
+   "table": "fact_production",
+   "date": "date",
+   "value": "SUM(f.flared_mmscf)",
+   "sql": "SELECT d.month_start, f.site_id, SUM(f.flared_mmscf) AS value\nFROM gold.fact_production f\nJOIN gold.dim_date d ON d.date = f.date\nGROUP BY d.month_start, f.site_id"
+  },
+  "pm_due": {
+   "table": "fact_maintenance_order",
+   "date": "due_date",
+   "value": "COUNT(*)",
+   "where": "f.compliance IN ('On time', 'Late')",
+   "sql": "SELECT d.month_start, f.site_id, COUNT(*) AS value\nFROM gold.fact_maintenance_order f\nJOIN gold.dim_date d ON d.date = f.due_date\nWHERE f.compliance IN ('On time', 'Late')\nGROUP BY d.month_start, f.site_id"
+  },
+  "pm_on_time": {
+   "table": "fact_maintenance_order",
+   "date": "due_date",
+   "value": "COUNT(*)",
+   "where": "f.compliance = 'On time'",
+   "sql": "SELECT d.month_start, f.site_id, COUNT(*) AS value\nFROM gold.fact_maintenance_order f\nJOIN gold.dim_date d ON d.date = f.due_date\nWHERE f.compliance = 'On time'\nGROUP BY d.month_start, f.site_id"
+  },
+  "breakdowns": {
+   "table": "fact_maintenance_order",
+   "date": "created_date",
+   "value": "COUNT(*)",
+   "where": "f.order_type = 'Breakdown'",
+   "sql": "SELECT d.month_start, f.site_id, COUNT(*) AS value\nFROM gold.fact_maintenance_order f\nJOIN gold.dim_date d ON d.date = f.created_date\nWHERE f.order_type = 'Breakdown'\nGROUP BY d.month_start, f.site_id"
+  },
+  "breakdowns_down": {
+   "table": "fact_maintenance_order",
+   "date": "created_date",
+   "value": "COUNT(*)",
+   "where": "f.order_type = 'Breakdown' AND f.downtime_hours > 0",
+   "sql": "SELECT d.month_start, f.site_id, COUNT(*) AS value\nFROM gold.fact_maintenance_order f\nJOIN gold.dim_date d ON d.date = f.created_date\nWHERE f.order_type = 'Breakdown' AND f.downtime_hours > 0\nGROUP BY d.month_start, f.site_id"
+  },
+  "downtime_hours": {
+   "table": "fact_maintenance_order",
+   "date": "created_date",
+   "value": "SUM(f.downtime_hours)",
+   "where": "f.order_type = 'Breakdown'",
+   "sql": "SELECT d.month_start, f.site_id, SUM(f.downtime_hours) AS value\nFROM gold.fact_maintenance_order f\nJOIN gold.dim_date d ON d.date = f.created_date\nWHERE f.order_type = 'Breakdown'\nGROUP BY d.month_start, f.site_id"
+  },
+  "po_due": {
+   "table": "fact_po_line",
+   "date": "promised_date",
+   "value": "COUNT(*)",
+   "where": "f.is_due = 1 AND f.line_type = 'Stock'",
+   "sql": "SELECT d.month_start, f.site_id, COUNT(*) AS value\nFROM gold.fact_po_line f\nJOIN gold.dim_date d ON d.date = f.promised_date\nWHERE f.is_due = 1 AND f.line_type = 'Stock'\nGROUP BY d.month_start, f.site_id"
+  },
+  "po_on_time": {
+   "table": "fact_po_line",
+   "date": "promised_date",
+   "value": "COUNT(*)",
+   "where": "f.is_due = 1 AND f.line_type = 'Stock' AND f.is_late = 0",
+   "sql": "SELECT d.month_start, f.site_id, COUNT(*) AS value\nFROM gold.fact_po_line f\nJOIN gold.dim_date d ON d.date = f.promised_date\nWHERE f.is_due = 1 AND f.line_type = 'Stock' AND f.is_late = 0\nGROUP BY d.month_start, f.site_id"
+  },
+  "po_on_time_moved": {
+   "table": "fact_po_line",
+   "date": "promised_date",
+   "value": "COUNT(*)",
+   "where": "f.is_due = 1 AND f.line_type = 'Stock' AND f.is_late_after_reschedule = 0",
+   "sql": "SELECT d.month_start, f.site_id, COUNT(*) AS value\nFROM gold.fact_po_line f\nJOIN gold.dim_date d ON d.date = f.promised_date\nWHERE f.is_due = 1 AND f.line_type = 'Stock' AND f.is_late_after_reschedule = 0\nGROUP BY d.month_start, f.site_id"
+  },
+  "po_late": {
+   "table": "fact_po_line",
+   "date": "promised_date",
+   "value": "COUNT(*)",
+   "where": "f.is_due = 1 AND f.line_type = 'Stock' AND f.is_late = 1",
+   "sql": "SELECT d.month_start, f.site_id, COUNT(*) AS value\nFROM gold.fact_po_line f\nJOIN gold.dim_date d ON d.date = f.promised_date\nWHERE f.is_due = 1 AND f.line_type = 'Stock' AND f.is_late = 1\nGROUP BY d.month_start, f.site_id"
+  },
+  "days_late": {
+   "table": "fact_po_line",
+   "date": "promised_date",
+   "value": "SUM(f.days_late)",
+   "where": "f.is_due = 1 AND f.line_type = 'Stock' AND f.is_late = 1",
+   "sql": "SELECT d.month_start, f.site_id, SUM(f.days_late) AS value\nFROM gold.fact_po_line f\nJOIN gold.dim_date d ON d.date = f.promised_date\nWHERE f.is_due = 1 AND f.line_type = 'Stock' AND f.is_late = 1\nGROUP BY d.month_start, f.site_id"
+  },
+  "open_po_value": {
+   "table": "fact_po_line",
+   "date": "promised_date",
+   "value": "SUM(f.net_value_usd)",
+   "where": "f.is_open = 1",
+   "sql": "SELECT d.month_start, f.site_id, SUM(f.net_value_usd) AS value\nFROM gold.fact_po_line f\nJOIN gold.dim_date d ON d.date = f.promised_date\nWHERE f.is_open = 1\nGROUP BY d.month_start, f.site_id"
+  },
+  "ordered_value": {
+   "table": "fact_po_line",
+   "date": "po_date",
+   "value": "SUM(f.net_value_usd)",
+   "sql": "SELECT d.month_start, f.site_id, SUM(f.net_value_usd) AS value\nFROM gold.fact_po_line f\nJOIN gold.dim_date d ON d.date = f.po_date\nGROUP BY d.month_start, f.site_id"
+  },
+  "critical_missing": {
+   "table": "fact_po_line",
+   "date": "promised_date",
+   "value": "COUNT(*)",
+   "where": "f.is_critical = 1 AND f.is_open = 1 AND f.misses_need_by = 1",
+   "sql": "SELECT d.month_start, f.site_id, COUNT(*) AS value\nFROM gold.fact_po_line f\nJOIN gold.dim_date d ON d.date = f.promised_date\nWHERE f.is_critical = 1 AND f.is_open = 1 AND f.misses_need_by = 1\nGROUP BY d.month_start, f.site_id"
+  },
+  "exposure_hours": {
+   "table": "fact_exposure_hours",
+   "date": "month_start",
+   "value": "SUM(f.hours)",
+   "sql": "SELECT d.month_start, f.site_id, SUM(f.hours) AS value\nFROM gold.fact_exposure_hours f\nJOIN gold.dim_date d ON d.date = f.month_start\nGROUP BY d.month_start, f.site_id"
+  },
+  "recordables": {
+   "table": "fact_safety_event",
+   "date": "date",
+   "value": "COUNT(*)",
+   "where": "f.is_recordable = 1",
+   "sql": "SELECT d.month_start, f.site_id, COUNT(*) AS value\nFROM gold.fact_safety_event f\nJOIN gold.dim_date d ON d.date = f.date\nWHERE f.is_recordable = 1\nGROUP BY d.month_start, f.site_id"
+  },
+  "lost_time": {
+   "table": "fact_safety_event",
+   "date": "date",
+   "value": "COUNT(*)",
+   "where": "f.is_lost_time = 1",
+   "sql": "SELECT d.month_start, f.site_id, COUNT(*) AS value\nFROM gold.fact_safety_event f\nJOIN gold.dim_date d ON d.date = f.date\nWHERE f.is_lost_time = 1\nGROUP BY d.month_start, f.site_id"
+  },
+  "near_misses": {
+   "table": "fact_safety_event",
+   "date": "date",
+   "value": "COUNT(*)",
+   "where": "f.event_type = 'Near miss'",
+   "sql": "SELECT d.month_start, f.site_id, COUNT(*) AS value\nFROM gold.fact_safety_event f\nJOIN gold.dim_date d ON d.date = f.date\nWHERE f.event_type = 'Near miss'\nGROUP BY d.month_start, f.site_id"
+  },
+  "headcount": {
+   "table": "fact_workforce",
+   "date": "month_start",
+   "value": "SUM(f.headcount)",
+   "sql": "SELECT d.month_start, f.site_id, SUM(f.headcount) AS value\nFROM gold.fact_workforce f\nJOIN gold.dim_date d ON d.date = f.month_start\nGROUP BY d.month_start, f.site_id"
+  },
+  "uae_nationals": {
+   "table": "fact_workforce",
+   "date": "month_start",
+   "value": "SUM(f.headcount)",
+   "where": "f.is_uae_national = 1",
+   "sql": "SELECT d.month_start, f.site_id, SUM(f.headcount) AS value\nFROM gold.fact_workforce f\nJOIN gold.dim_date d ON d.date = f.month_start\nWHERE f.is_uae_national = 1\nGROUP BY d.month_start, f.site_id"
+  },
+  "overtime_hours": {
+   "table": "fact_workforce",
+   "date": "month_start",
+   "value": "SUM(f.overtime_hours)",
+   "sql": "SELECT d.month_start, f.site_id, SUM(f.overtime_hours) AS value\nFROM gold.fact_workforce f\nJOIN gold.dim_date d ON d.date = f.month_start\nGROUP BY d.month_start, f.site_id"
+  },
+  "base_salary": {
+   "table": "fact_workforce",
+   "date": "month_start",
+   "value": "SUM(f.base_salary_usd)",
+   "sql": "SELECT d.month_start, f.site_id, SUM(f.base_salary_usd) AS value\nFROM gold.fact_workforce f\nJOIN gold.dim_date d ON d.date = f.month_start\nGROUP BY d.month_start, f.site_id"
+  }
+ }
+}

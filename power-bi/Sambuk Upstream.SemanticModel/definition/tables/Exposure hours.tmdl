@@ -1,0 +1,43 @@
+/// Hours worked by employees and contractors.
+table 'Exposure hours'
+	lineageTag: fab16d33-3be6-55ea-d9de-90530a009773
+
+	column 'Month start'
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: 84e5d84c-e9d7-754f-9f0b-8fd7ce5e382b
+		summarizeBy: none
+		sourceColumn: Month start
+
+	column 'Site id'
+		dataType: string
+		isHidden
+		lineageTag: 59a28fcb-9071-5031-6021-29ddf3de1f22
+		summarizeBy: none
+		sourceColumn: Site id
+
+	column Workforce
+		dataType: string
+		lineageTag: 566a6595-d27d-6478-460c-fc858556c7fe
+		summarizeBy: none
+		sourceColumn: Workforce
+
+	column Hours
+		dataType: double
+		isHidden
+		lineageTag: 8a5aadf9-5574-3675-cb1e-bdfaab747a44
+		summarizeBy: none
+		sourceColumn: Hours
+
+	partition 'Exposure hours' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpoint, Warehouse),
+				    Data = Source{[Schema = "gold", Item = "fact_exposure_hours"]}[Data],
+				    Chosen = Table.SelectColumns(Data, {"month_start", "site_id", "workforce", "hours"}),
+				    Named = Table.RenameColumns(Chosen, {{"month_start", "Month start"}, {"site_id", "Site id"}, {"workforce", "Workforce"}, {"hours", "Hours"}})
+				in
+				    Named
+

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Lakehouse",
+    "displayName": "W2B_Lakehouse",
+    "description": "Bronze, silver, gold, quarantine and ops schemas"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "2071b560-791e-5614-81f9-bd65d32bba03"
+  }
+}

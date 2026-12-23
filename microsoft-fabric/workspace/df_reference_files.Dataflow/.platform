@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Dataflow",
+    "displayName": "df_reference_files",
+    "description": "Finance keeps the budget and the reporting lines in Excel. This reads both, checks them and writes them to the lakehouse"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "5e8a9542-e678-5dc8-8d4f-55905f63f2fd"
+  }
+}

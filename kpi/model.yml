@@ -1,0 +1,281 @@
+# The semantic model, written once.
+# `python -m w2b.contract` turns this file and catalog.yml into the Power BI model (TMDL), the NusaBI report
+# model, the T-SQL reporting views and docs/kpi-catalog.md. Nobody types a measure twice.
+#
+# column: [gold column, type, options]   types: text, date, int, decimal, bool
+# options: key, hidden, sort=<column>, confidential (object-level security)
+
+tables:
+  Date:
+    source: dim_date
+    about: One row per calendar day. Marked as the date table.
+    date_column: Date
+    columns:
+      Date: [date, date, key]
+      Year: [year, int]
+      Quarter: [quarter, text]
+      Month: [month, text, sort=Month start]
+      Month start: [month_start, date]
+      Year-month: [year_month, text]
+      Closed month: [is_closed_month, bool]
+    hierarchies:
+      Calendar: [Year, Quarter, Month, Date]
+
+  Site:
+    source: dim_site
+    about: Gas plant, oil field and head office. Row-level security filters this table.
+    columns:
+      Site id: [site_id, text, key, hidden]
+      Site: [site, text]
+      Company: [company, text]
+      Company code: [company_code, text]
+      Plant code: [plant_code, text]
+
+  Account:
+    source: dim_account
+    about: G/L accounts with the reporting line finance agreed.
+    columns:
+      GL account: [gl_account, text, key]
+      Account: [account, text]
+      Category: [category, text]
+      Statement: [statement, text]
+    hierarchies:
+      Statement lines: [Statement, Category, Account]
+
+  Cost center:
+    source: dim_cost_center
+    about: Who spends the money.
+    columns:
+      Cost center id: [cost_center, text, key, hidden]
+      Cost center: [cost_center_name, text]
+      Department: [department, text]
+
+  Supplier:
+    source: dim_supplier
+    about: Supplier master from LFA1.
+    columns:
+      Supplier id: [supplier_id, text, key]
+      Supplier: [supplier, text]
+      Country: [country, text]
+      Industry: [industry, text]
+
+  Material:
+    source: dim_material
+    about: Material master. A critical spare stops production when it is missing.
+    columns:
+      Material id: [material_id, text, key]
+      Material: [material, text]
+      Material group: [material_group, text]
+      Critical spare: [is_critical, bool]
+      Planned days: [planned_days, int]
+
+  Equipment:
+    source: dim_equipment
+    about: Equipment master with the tag people use on site.
+    columns:
+      Equipment id: [equipment_id, text, key, hidden]
+      Tag: [tag, text]
+      Equipment: [equipment, text]
+      Equipment class: [equipment_class, text]
+      Functional location: [functional_location, text]
+      Criticality: [criticality, text]
+
+  Journal:
+    source: fact_journal
+    about: Universal journal, one row per line item. Cost is positive, revenue negative, as in the ledger.
+    columns:
+      Posting date: [posting_date, date]
+      Site id: [site_id, text, hidden]
+      GL account: [gl_account, text, hidden]
+      Cost center id: [cost_center, text, hidden]
+      Supplier id: [supplier_id, text, hidden]
+      Material id: [material_id, text, hidden]
+      Document no: [document_no, text]
+      Order no: [order_no, text]
+      PO no: [po_no, text]
+      Item text: [item_text, text]
+      Amount USD: [amount_usd, decimal, hidden]
+
+  Budget:
+    source: fact_budget
+    about: Monthly budget by site and account.
+    columns:
+      Month start: [month_start, date, hidden]
+      Site id: [site_id, text, hidden]
+      GL account: [gl_account, text, hidden]
+      Budget USD: [budget_usd, decimal, hidden]
+
+  PO line:
+    source: fact_po_line
+    about: One row per purchase order item with every date that matters.
+    columns:
+      PO no: [po_no, text]
+      PO item: [po_item, text]
+      Line type: [line_type, text]
+      PO date: [po_date, date]
+      Promised date: [promised_date, date]
+      Rescheduled date: [rescheduled_date, date]
+      Need-by date: [need_by_date, date]
+      Received date: [received_date, date]
+      Supplier id: [supplier_id, text, hidden]
+      Material id: [material_id, text, hidden]
+      Site id: [site_id, text, hidden]
+      Critical: [is_critical, bool]
+      Open: [is_open, bool]
+      Due: [is_due, bool]
+      Late: [is_late, bool]
+      Late after rescheduling: [is_late_after_reschedule, bool]
+      Misses need-by date: [misses_need_by, bool]
+      Days late: [days_late, int]
+      Net value USD: [net_value_usd, decimal, hidden]
+
+  Production:
+    source: fact_production
+    about: Daily production by site and product in its own unit and in boe.
+    columns:
+      Production date: [date, date, hidden]
+      Site id: [site_id, text, hidden]
+      Product: [product, text]
+      Unit: [uom, text]
+      Volume: [volume, decimal]
+      Produced boe quantity: [produced_boe, decimal, hidden]
+      Flared gas MMscf: [flared_mmscf, decimal, hidden]
+
+  Deferment:
+    source: fact_deferment
+    about: Production that was possible and did not happen, by cause and machine.
+    columns:
+      Deferment date: [date, date, hidden]
+      Site id: [site_id, text, hidden]
+      Equipment id: [equipment_id, text, hidden]
+      Reason: [reason, text]
+      Deferred boe quantity: [deferred_boe, decimal, hidden]
+
+  Maintenance order:
+    source: fact_maintenance_order
+    about: Preventive and breakdown orders with downtime and cost.
+    columns:
+      Order no: [order_no, text]
+      Order text: [order_text, text]
+      Site id: [site_id, text, hidden]
+      Equipment id: [equipment_id, text, hidden]
+      Created date: [created_date, date]
+      Due date: [due_date, date]
+      Completed date: [completed_date, date]
+      Order type: [order_type, text]
+      Compliance: [compliance, text]
+      Hours down: [downtime_hours, decimal, hidden]
+      Order cost USD: [cost_usd, decimal, hidden]
+
+  Safety event:
+    source: fact_safety_event
+    about: Near misses, injuries and spills.
+    columns:
+      Incident no: [incident_no, text]
+      Event date: [date, date, hidden]
+      Site id: [site_id, text, hidden]
+      Event type: [event_type, text]
+      Workforce: [workforce, text]
+      Recordable: [is_recordable, bool]
+      Lost time: [is_lost_time, bool]
+
+  Exposure hours:
+    source: fact_exposure_hours
+    about: Hours worked by employees and contractors.
+    columns:
+      Month start: [month_start, date, hidden]
+      Site id: [site_id, text, hidden]
+      Workforce: [workforce, text]
+      Hours: [hours, decimal, hidden]
+
+  Workforce:
+    source: fact_workforce
+    about: Month-end headcount, base pay and overtime by job family. No names.
+    columns:
+      Month start: [month_start, date, hidden]
+      Site id: [site_id, text, hidden]
+      Job family: [job_family, text]
+      UAE national: [is_uae_national, bool]
+      People: [headcount, int, hidden]
+      Base salary USD: [base_salary_usd, decimal, hidden, confidential]
+      Overtime worked: [overtime_hours, decimal, hidden]
+
+  Quality rule:
+    source: fact_quality_result
+    about: Result of every data quality rule in the last run.
+    columns:
+      Rule id: [rule_id, text]
+      Rule: [rule, text]
+      Owner: [owner, text]
+      Severity: [severity, text]
+      Status: [status, text]
+      Rows checked: [checked_rows, int, hidden]
+      Rows failed: [failed_rows, int, hidden]
+      Examples: [examples, text]
+
+  Spare risk:
+    source: fact_spare_risk
+    about: Open critical spares and the chance that each arrives by its need-by date.
+    columns:
+      PO no: [po_no, text]
+      PO item: [po_item, text]
+      Supplier id: [supplier_id, text, hidden]
+      Material id: [material_id, text, hidden]
+      Site id: [site_id, text, hidden]
+      Need-by date: [need_by_date, date]
+      Chance on time: [chance_on_time, decimal]
+
+# many side -> one side. Filters flow one way only.
+relationships:
+  - Journal[Posting date] -> Date[Date]
+  - Journal[Site id] -> Site[Site id]
+  - Journal[GL account] -> Account[GL account]
+  - Journal[Cost center id] -> Cost center[Cost center id]
+  - Journal[Supplier id] -> Supplier[Supplier id]
+  - Journal[Material id] -> Material[Material id]
+  - Budget[Month start] -> Date[Date]
+  - Budget[Site id] -> Site[Site id]
+  - Budget[GL account] -> Account[GL account]
+  - PO line[Promised date] -> Date[Date]
+  - PO line[PO date] -> Date[Date] (inactive)
+  - PO line[Received date] -> Date[Date] (inactive)
+  - PO line[Site id] -> Site[Site id]
+  - PO line[Supplier id] -> Supplier[Supplier id]
+  - PO line[Material id] -> Material[Material id]
+  - Production[Production date] -> Date[Date]
+  - Production[Site id] -> Site[Site id]
+  - Deferment[Deferment date] -> Date[Date]
+  - Deferment[Site id] -> Site[Site id]
+  - Deferment[Equipment id] -> Equipment[Equipment id]
+  - Maintenance order[Created date] -> Date[Date]
+  - Maintenance order[Due date] -> Date[Date] (inactive)
+  - Maintenance order[Site id] -> Site[Site id]
+  - Maintenance order[Equipment id] -> Equipment[Equipment id]
+  - Safety event[Event date] -> Date[Date]
+  - Safety event[Site id] -> Site[Site id]
+  - Exposure hours[Month start] -> Date[Date]
+  - Exposure hours[Site id] -> Site[Site id]
+  - Workforce[Month start] -> Date[Date]
+  - Workforce[Site id] -> Site[Site id]
+  - Spare risk[Site id] -> Site[Site id]
+  - Spare risk[Supplier id] -> Supplier[Supplier id]
+  - Spare risk[Material id] -> Material[Material id]
+
+# Who sees what. `rows` is a DAX filter on Site, `hide` is object-level security.
+roles:
+  Executive:
+    about: Board and leadership team. Every site, no individual pay data.
+    rows: "TRUE()"
+    hide: ["Workforce[Base salary USD]"]
+  Site manager:
+    about: One or more sites, taken from the Access table by sign-in name.
+    rows: "'Site'[Site id] IN CALCULATETABLE(VALUES('Access'[Site id]), 'Access'[User] = USERPRINCIPALNAME())"
+    hide: ["Workforce[Base salary USD]"]
+  Supply chain:
+    about: Orders, suppliers and maintenance at every site. People data is out of scope.
+    rows: "TRUE()"
+    hide: ["Workforce"]
+  HR business partner:
+    about: People data at every site, including pay by job family.
+    rows: "TRUE()"
+    hide: []

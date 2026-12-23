@@ -1,0 +1,39 @@
+/// Put this on columns to compare any measure with another period.
+table 'Time view'
+	lineageTag: b9fc481f-9f68-93fa-07ff-b82eec4dbf9e
+
+	calculationGroup
+		precedence: 10
+
+		calculationItem 'Selected period' = SELECTEDMEASURE()
+
+		calculationItem 'Previous month' = CALCULATE(SELECTEDMEASURE(), DATEADD('Date'[Date], -1, MONTH))
+
+		calculationItem 'Same period last year' = CALCULATE(SELECTEDMEASURE(), SAMEPERIODLASTYEAR('Date'[Date]))
+
+		calculationItem 'Year to date' = CALCULATE(SELECTEDMEASURE(), DATESYTD('Date'[Date]))
+
+		calculationItem 'Change from previous month' =
+				VAR Now = SELECTEDMEASURE()
+				VAR Before = CALCULATE(SELECTEDMEASURE(), DATEADD('Date'[Date], -1, MONTH))
+				RETURN IF(ISBLANK(Now) || ISBLANK(Before), BLANK(), DIVIDE(Now - Before, Before))
+
+			formatStringDefinition = "0.0%"
+
+	column View
+		dataType: string
+		lineageTag: 96714b2e-5a7e-7272-0445-9a296f78e6ad
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: Order
+
+	column Order
+		dataType: int64
+		isHidden
+		lineageTag: 39fd7a99-c2e0-be22-1ac2-03137d6eddb0
+		summarizeBy: none
+		sourceColumn: Ordinal
+
+	partition 'Time view' = calculationGroup
+		mode: import
+

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_30_gold",
+    "description": "Star schema for the semantic model"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "82c037d7-b146-552a-aa69-7e231f15339c"
+  }
+}

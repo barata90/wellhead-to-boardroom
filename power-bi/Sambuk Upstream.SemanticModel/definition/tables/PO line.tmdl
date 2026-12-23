@@ -1,0 +1,139 @@
+/// One row per purchase order item with every date that matters.
+table 'PO line'
+	lineageTag: 9c9864c7-c6e6-cab6-0584-0a4d0d4ee3fd
+
+	column 'PO no'
+		dataType: string
+		lineageTag: edd3ad5f-40bd-bcf9-1ff1-2e7f21424e25
+		summarizeBy: none
+		sourceColumn: PO no
+
+	column 'PO item'
+		dataType: string
+		lineageTag: 54a0841c-2a67-c7fd-cd0b-c7a12128247f
+		summarizeBy: none
+		sourceColumn: PO item
+
+	column 'Line type'
+		dataType: string
+		lineageTag: c9ded8a0-5073-5a37-9bb4-0ca1d3032d88
+		summarizeBy: none
+		sourceColumn: Line type
+
+	column 'PO date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: e5b2cd53-c250-bae9-2eea-a6dcdc19691b
+		summarizeBy: none
+		sourceColumn: PO date
+
+	column 'Promised date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 5b3f83ea-b5cc-4959-cd62-b309870d88dd
+		summarizeBy: none
+		sourceColumn: Promised date
+
+	column 'Rescheduled date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 067dd4fb-4155-86b1-c6ab-06a04ee37e44
+		summarizeBy: none
+		sourceColumn: Rescheduled date
+
+	column 'Need-by date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: b0d0147f-a26d-af03-f46b-f802ba5d1428
+		summarizeBy: none
+		sourceColumn: Need-by date
+
+	column 'Received date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 01bf0ab0-e4d3-56fb-701d-ada14880f851
+		summarizeBy: none
+		sourceColumn: Received date
+
+	column 'Supplier id'
+		dataType: string
+		isHidden
+		lineageTag: cc76ff83-8e4a-7d05-5f35-1307bf78fbaf
+		summarizeBy: none
+		sourceColumn: Supplier id
+
+	column 'Material id'
+		dataType: string
+		isHidden
+		lineageTag: e4c085b2-3565-85e8-a339-5787e696f5d9
+		summarizeBy: none
+		sourceColumn: Material id
+
+	column 'Site id'
+		dataType: string
+		isHidden
+		lineageTag: 91c2ef67-2eff-82d9-bf73-67f255e677ca
+		summarizeBy: none
+		sourceColumn: Site id
+
+	column Critical
+		dataType: boolean
+		lineageTag: 842f5289-462a-4f75-4fff-ccdf691c76fb
+		summarizeBy: none
+		sourceColumn: Critical
+
+	column Open
+		dataType: boolean
+		lineageTag: a7565272-9c87-9bdb-cf89-a8f5c05be919
+		summarizeBy: none
+		sourceColumn: Open
+
+	column Due
+		dataType: boolean
+		lineageTag: 95cc3cfe-168f-ac4b-d4fe-b136857f1761
+		summarizeBy: none
+		sourceColumn: Due
+
+	column Late
+		dataType: boolean
+		lineageTag: d752ba70-13db-27b1-8464-f2e442661902
+		summarizeBy: none
+		sourceColumn: Late
+
+	column 'Late after rescheduling'
+		dataType: boolean
+		lineageTag: d8a4f1cb-2b10-e7e0-9827-b2a2c6cc8d30
+		summarizeBy: none
+		sourceColumn: Late after rescheduling
+
+	column 'Misses need-by date'
+		dataType: boolean
+		lineageTag: c07e633d-d29f-6685-d6f7-6d2e35a2d2e9
+		summarizeBy: none
+		sourceColumn: Misses need-by date
+
+	column 'Days late'
+		dataType: int64
+		formatString: 0
+		lineageTag: ec6f276e-6992-6b63-0072-7a9dd6a6d312
+		summarizeBy: none
+		sourceColumn: Days late
+
+	column 'Net value USD'
+		dataType: double
+		isHidden
+		lineageTag: b9dd1578-c949-14f4-4186-81d70ff7e82d
+		summarizeBy: none
+		sourceColumn: Net value USD
+
+	partition 'PO line' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpoint, Warehouse),
+				    Data = Source{[Schema = "gold", Item = "fact_po_line"]}[Data],
+				    Chosen = Table.SelectColumns(Data, {"po_no", "po_item", "line_type", "po_date", "promised_date", "rescheduled_date", "need_by_date", "received_date", "supplier_id", "material_id", "site_id", "is_critical", "is_open", "is_due", "is_late", "is_late_after_reschedule", "misses_need_by", "days_late", "net_value_usd"}),
+				    Named = Table.RenameColumns(Chosen, {{"po_no", "PO no"}, {"po_item", "PO item"}, {"line_type", "Line type"}, {"po_date", "PO date"}, {"promised_date", "Promised date"}, {"rescheduled_date", "Rescheduled date"}, {"need_by_date", "Need-by date"}, {"received_date", "Received date"}, {"supplier_id", "Supplier id"}, {"material_id", "Material id"}, {"site_id", "Site id"}, {"is_critical", "Critical"}, {"is_open", "Open"}, {"is_due", "Due"}, {"is_late", "Late"}, {"is_late_after_reschedule", "Late after rescheduling"}, {"misses_need_by", "Misses need-by date"}, {"days_late", "Days late"}, {"net_value_usd", "Net value USD"}})
+				in
+				    Named
+

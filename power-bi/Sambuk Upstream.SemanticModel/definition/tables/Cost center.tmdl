@@ -1,0 +1,35 @@
+/// Who spends the money.
+table 'Cost center'
+	lineageTag: 79f5a419-3eae-0d7d-d348-d1cd05b79be1
+
+	column 'Cost center id'
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: bf45c899-c315-857a-ab51-4e4d2b1c9626
+		summarizeBy: none
+		sourceColumn: Cost center id
+
+	column 'Cost center'
+		dataType: string
+		lineageTag: ad26e6b3-d29b-b13b-b9d9-50eab87d2f20
+		summarizeBy: none
+		sourceColumn: Cost center
+
+	column Department
+		dataType: string
+		lineageTag: 5ca4ac1c-07a3-86fa-6313-3a8e19428f68
+		summarizeBy: none
+		sourceColumn: Department
+
+	partition 'Cost center' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpoint, Warehouse),
+				    Data = Source{[Schema = "gold", Item = "dim_cost_center"]}[Data],
+				    Chosen = Table.SelectColumns(Data, {"cost_center", "cost_center_name", "department"}),
+				    Named = Table.RenameColumns(Chosen, {{"cost_center", "Cost center id"}, {"cost_center_name", "Cost center"}, {"department", "Department"}})
+				in
+				    Named
+

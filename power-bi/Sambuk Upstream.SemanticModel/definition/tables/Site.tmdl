@@ -1,0 +1,47 @@
+/// Gas plant, oil field and head office. Row-level security filters this table.
+table Site
+	lineageTag: 0ce3826b-5ec4-e151-53dd-e72c4acfbb43
+
+	column 'Site id'
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: 04f4a9bf-5173-2f81-2421-35ba485c04f2
+		summarizeBy: none
+		sourceColumn: Site id
+
+	column Site
+		dataType: string
+		lineageTag: b5b2cb70-d052-7fb8-298f-fe00e04b5fe0
+		summarizeBy: none
+		sourceColumn: Site
+
+	column Company
+		dataType: string
+		lineageTag: 39428a05-105b-fa08-d377-f9552aae4167
+		summarizeBy: none
+		sourceColumn: Company
+
+	column 'Company code'
+		dataType: string
+		lineageTag: 4c6e9aee-afc8-7eb8-3c67-b41135bf3a3c
+		summarizeBy: none
+		sourceColumn: Company code
+
+	column 'Plant code'
+		dataType: string
+		lineageTag: 90a74f8c-9dad-6631-4602-1e56a042bf7c
+		summarizeBy: none
+		sourceColumn: Plant code
+
+	partition Site = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpoint, Warehouse),
+				    Data = Source{[Schema = "gold", Item = "dim_site"]}[Data],
+				    Chosen = Table.SelectColumns(Data, {"site_id", "site", "company", "company_code", "plant_code"}),
+				    Named = Table.RenameColumns(Chosen, {{"site_id", "Site id"}, {"site", "Site"}, {"company", "Company"}, {"company_code", "Company code"}, {"plant_code", "Plant code"}})
+				in
+				    Named
+

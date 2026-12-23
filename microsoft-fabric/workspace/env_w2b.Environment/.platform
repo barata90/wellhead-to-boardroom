@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Environment",
+    "displayName": "env_w2b",
+    "description": "Spark settings and libraries shared by all notebooks"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "0d14b6ed-9e4a-5503-8040-54af960987b1"
+  }
+}

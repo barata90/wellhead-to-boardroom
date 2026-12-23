@@ -1,0 +1,30 @@
+/// Which sign-in name may see which site. The warehouse uses the same table for its own row-level security.
+table Access
+	isHidden
+	lineageTag: ff4fe19c-c7db-d0b1-b285-e6fec9e3f8a2
+
+	column User
+		dataType: string
+		isHidden
+		lineageTag: fb4c04ec-c6af-891f-4fe5-438cad480925
+		summarizeBy: none
+		sourceColumn: User
+
+	column 'Site id'
+		dataType: string
+		isHidden
+		lineageTag: 1995a9f3-e904-03e8-163f-fbefe90a2858
+		summarizeBy: none
+		sourceColumn: Site id
+
+	partition Access = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpoint, Warehouse),
+				    Data = Source{[Schema = "security", Item = "user_site"]}[Data],
+				    Chosen = Table.SelectColumns(Data, {"user_name", "site_id"}),
+				    Named = Table.RenameColumns(Chosen, {{"user_name", "User"}, {"site_id", "Site id"}})
+				in
+				    Named
+

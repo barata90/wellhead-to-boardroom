@@ -1,0 +1,50 @@
+/// Production that was possible and did not happen, by cause and machine.
+table Deferment
+	lineageTag: f11e27e6-8232-3919-cffe-7a0fad765f15
+
+	column 'Deferment date'
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: c9efdf21-3bd6-a32b-9ebe-108aca9f10cf
+		summarizeBy: none
+		sourceColumn: Deferment date
+
+	column 'Site id'
+		dataType: string
+		isHidden
+		lineageTag: 0a8f7d2d-9737-8989-7f0d-5205c727be89
+		summarizeBy: none
+		sourceColumn: Site id
+
+	column 'Equipment id'
+		dataType: string
+		isHidden
+		lineageTag: acae8d38-7f58-0b3c-6258-2bb1feaa6a54
+		summarizeBy: none
+		sourceColumn: Equipment id
+
+	column Reason
+		dataType: string
+		lineageTag: d94f9209-de1e-19d2-2af0-62286c29637a
+		summarizeBy: none
+		sourceColumn: Reason
+
+	column 'Deferred boe quantity'
+		dataType: double
+		isHidden
+		lineageTag: b94282e0-342e-8462-8638-967d8ad64e1b
+		summarizeBy: none
+		sourceColumn: Deferred boe quantity
+
+	partition Deferment = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpoint, Warehouse),
+				    Data = Source{[Schema = "gold", Item = "fact_deferment"]}[Data],
+				    Chosen = Table.SelectColumns(Data, {"date", "site_id", "equipment_id", "reason", "deferred_boe"}),
+				    Named = Table.RenameColumns(Chosen, {{"date", "Deferment date"}, {"site_id", "Site id"}, {"equipment_id", "Equipment id"}, {"reason", "Reason"}, {"deferred_boe", "Deferred boe quantity"}})
+				in
+				    Named
+

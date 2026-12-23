@@ -1,0 +1,34 @@
+{
+  "name": "Sambuk ledger",
+  "dataColors": [
+    "#3549C4",
+    "#E0662F",
+    "#0F9D8A",
+    "#C28400",
+    "#B0529A",
+    "#4F7D1F"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1D2A74",
+  "tableAccent": "#3549C4",
+  "good": "#0F9D8A",
+  "neutral": "#C28400",
+  "bad": "#C2261E",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 12,
+      "color": "#1D2A74"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#4A5591"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 26,
+      "color": "#1D2A74"
+    }
+  }
+}

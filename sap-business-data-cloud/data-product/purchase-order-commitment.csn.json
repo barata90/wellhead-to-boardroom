@@ -1,0 +1,176 @@
+{
+  "$schema": "https://sap.github.io/csn-interop-specification/spec-v1/csn-interop-effective.schema.json",
+  "csnInteropEffective": "1.2",
+  "$version": "2.0",
+  "meta": {
+    "document": {
+      "version": "1.0.0",
+      "title": "Purchase order commitment",
+      "name": "PurchaseOrderCommitment",
+      "namespace": "sambuk.w2b",
+      "doc": "What has been ordered, when it was promised, when it is needed and whether it will make it."
+    },
+    "features": {
+      "complete": true
+    }
+  },
+  "definitions": {
+    "PurchaseOrderCommitmentService": {
+      "kind": "service"
+    },
+    "PurchaseOrderCommitmentService.PurchaseOrderCommitment": {
+      "kind": "entity",
+      "@EndUserText.label": "Purchase order commitment",
+      "@ObjectModel.modelingPattern": {
+        "#": "ANALYTICAL_FACT"
+      },
+      "doc": "One row per purchase order item. Refreshed every night after the replication flow.",
+      "elements": {
+        "PurchaseOrder": {
+          "@EndUserText.label": "Purchase order",
+          "type": "cds.String",
+          "length": 10,
+          "key": true,
+          "notNull": true
+        },
+        "PurchaseOrderItem": {
+          "@EndUserText.label": "Item",
+          "type": "cds.String",
+          "length": 5,
+          "key": true,
+          "notNull": true
+        },
+        "Plant": {
+          "@EndUserText.label": "Plant",
+          "type": "cds.String",
+          "length": 4,
+          "doc": "Row-level access is decided on this field.",
+          "notNull": true
+        },
+        "Supplier": {
+          "@EndUserText.label": "Supplier",
+          "type": "cds.String",
+          "length": 10,
+          "@ObjectModel.foreignKey.association": {
+            "=": "_Supplier"
+          }
+        },
+        "Material": {
+          "@EndUserText.label": "Material",
+          "type": "cds.String",
+          "length": 18
+        },
+        "PurchaseOrderDate": {
+          "@EndUserText.label": "Order date",
+          "type": "cds.Date",
+          "doc": "Day the order was placed."
+        },
+        "NetAmount": {
+          "@EndUserText.label": "Net amount",
+          "type": "cds.Decimal",
+          "precision": 15,
+          "scale": 2,
+          "@Semantics.amount.currencyCode": "DocumentCurrency",
+          "@Aggregation.default": {
+            "#": "SUM"
+          }
+        },
+        "DocumentCurrency": {
+          "@EndUserText.label": "Currency",
+          "type": "cds.String",
+          "length": 5,
+          "@Semantics.currencyCode": true
+        },
+        "FirstPromisedDate": {
+          "@EndUserText.label": "First promised date",
+          "type": "cds.Date",
+          "doc": "What the supplier first committed to (EKET-SLFDT). Lateness is measured against this date."
+        },
+        "RescheduledDate": {
+          "@EndUserText.label": "Rescheduled date",
+          "type": "cds.Date",
+          "doc": "What the order shows today (EKET-EINDT). Moving it does not make an order less late."
+        },
+        "NeedByDate": {
+          "@EndUserText.label": "Need-by date",
+          "type": "cds.Date",
+          "doc": "From the reservation of the maintenance order. Empty for stock orders nobody is waiting for."
+        },
+        "DeliveredDate": {
+          "@EndUserText.label": "Delivered on",
+          "type": "cds.Date",
+          "doc": "Last goods receipt of a completely delivered item. Empty while the item is open."
+        },
+        "IsOpen": {
+          "@EndUserText.label": "Open",
+          "type": "cds.String",
+          "length": 1
+        },
+        "DaysLate": {
+          "@EndUserText.label": "Days late",
+          "type": "cds.Integer",
+          "doc": "Days past the first promise, counted to today for an open item.",
+          "@Aggregation.default": {
+            "#": "AVG"
+          }
+        },
+        "MissesNeedByDate": {
+          "@EndUserText.label": "Misses need-by date",
+          "type": "cds.String",
+          "length": 1
+        },
+        "_Supplier": {
+          "type": "cds.Association",
+          "target": "PurchaseOrderCommitmentService.Supplier",
+          "cardinality": {
+            "max": 1
+          },
+          "on": [
+            {
+              "ref": [
+                "_Supplier",
+                "Supplier"
+              ]
+            },
+            "=",
+            {
+              "ref": [
+                "Supplier"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "PurchaseOrderCommitmentService.Supplier": {
+      "kind": "entity",
+      "@EndUserText.label": "Supplier",
+      "@ObjectModel.modelingPattern": {
+        "#": "ANALYTICAL_DIMENSION"
+      },
+      "elements": {
+        "Supplier": {
+          "@EndUserText.label": "Supplier",
+          "type": "cds.String",
+          "length": 10,
+          "key": true,
+          "notNull": true,
+          "@ObjectModel.text.element": [
+            "SupplierName"
+          ]
+        },
+        "SupplierName": {
+          "@EndUserText.label": "Supplier name",
+          "type": "cds.String",
+          "length": 80,
+          "@Semantics.text": true
+        },
+        "Country": {
+          "@EndUserText.label": "Country",
+          "type": "cds.String",
+          "length": 3
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,515 @@
+# KPI catalog: the one place where a number is defined.
+#
+# components  additive building blocks by month and site, written as portable SQL (T-SQL, Spark, DuckDB, Snowflake)
+# kpis        what people see. Every ratio names its two sums, so any roll-up divides totals, never averages.
+#             `dax` is used as is in Power BI and in NusaBI. `num`/`den` build the independent SQL check.
+#
+# Aliases in component SQL: f = the fact, d = dim_date, a = dim_account.
+
+components:
+  revenue:            {table: fact_journal, date: posting_date, value: -SUM(f.amount_usd), where: a.statement = 'Revenue'}
+  lifting_cost:       {table: fact_journal, date: posting_date, value: SUM(f.amount_usd), where: a.statement = 'Lifting cost'}
+  ga_cost:            {table: fact_journal, date: posting_date, value: SUM(f.amount_usd), where: a.statement = 'G&A'}
+  lifting_budget:     {table: fact_budget, date: month_start, value: SUM(f.budget_usd), where: a.statement = 'Lifting cost'}
+  maintenance_cost:   {table: fact_journal, date: posting_date, value: SUM(f.amount_usd), where: a.statement = 'Lifting cost' AND f.order_no IS NOT NULL}
+  produced_boe:       {table: fact_production, date: date, value: SUM(f.produced_boe)}
+  deferred_boe:       {table: fact_deferment, date: date, value: SUM(f.deferred_boe)}
+  flared_mmscf:       {table: fact_production, date: date, value: SUM(f.flared_mmscf)}
+  pm_due:             {table: fact_maintenance_order, date: due_date, value: COUNT(*), where: "f.compliance IN ('On time', 'Late')"}
+  pm_on_time:         {table: fact_maintenance_order, date: due_date, value: COUNT(*), where: f.compliance = 'On time'}
+  breakdowns:         {table: fact_maintenance_order, date: created_date, value: COUNT(*), where: f.order_type = 'Breakdown'}
+  breakdowns_down:    {table: fact_maintenance_order, date: created_date, value: COUNT(*), where: f.order_type = 'Breakdown' AND f.downtime_hours > 0}
+  downtime_hours:     {table: fact_maintenance_order, date: created_date, value: SUM(f.downtime_hours), where: f.order_type = 'Breakdown'}
+  po_due:             {table: fact_po_line, date: promised_date, value: COUNT(*), where: f.is_due = 1 AND f.line_type = 'Stock'}
+  po_on_time:         {table: fact_po_line, date: promised_date, value: COUNT(*), where: f.is_due = 1 AND f.line_type = 'Stock' AND f.is_late = 0}
+  po_on_time_moved:   {table: fact_po_line, date: promised_date, value: COUNT(*), where: f.is_due = 1 AND f.line_type = 'Stock' AND f.is_late_after_reschedule = 0}
+  po_late:            {table: fact_po_line, date: promised_date, value: COUNT(*), where: f.is_due = 1 AND f.line_type = 'Stock' AND f.is_late = 1}
+  days_late:          {table: fact_po_line, date: promised_date, value: SUM(f.days_late), where: f.is_due = 1 AND f.line_type = 'Stock' AND f.is_late = 1}
+  open_po_value:      {table: fact_po_line, date: promised_date, value: SUM(f.net_value_usd), where: f.is_open = 1}
+  ordered_value:      {table: fact_po_line, date: po_date, value: SUM(f.net_value_usd)}
+  critical_missing:   {table: fact_po_line, date: promised_date, value: COUNT(*), where: f.is_critical = 1 AND f.is_open = 1 AND f.misses_need_by = 1}
+  exposure_hours:     {table: fact_exposure_hours, date: month_start, value: SUM(f.hours)}
+  recordables:        {table: fact_safety_event, date: date, value: COUNT(*), where: f.is_recordable = 1}
+  lost_time:          {table: fact_safety_event, date: date, value: COUNT(*), where: f.is_lost_time = 1}
+  near_misses:        {table: fact_safety_event, date: date, value: COUNT(*), where: f.event_type = 'Near miss'}
+  headcount:          {table: fact_workforce, date: month_start, value: SUM(f.headcount)}
+  uae_nationals:      {table: fact_workforce, date: month_start, value: SUM(f.headcount), where: f.is_uae_national = 1}
+  overtime_hours:     {table: fact_workforce, date: month_start, value: SUM(f.overtime_hours)}
+  base_salary:        {table: fact_workforce, date: month_start, value: SUM(f.base_salary_usd)}
+
+kpis:
+  # ---------------------------------------------------------------- finance
+  - name: Revenue
+    folder: Finance
+    owner: Financial controller
+    format: usd
+    better: up
+    num: revenue
+    definition: Sales of gas, condensate, LPG and crude oil, before royalty and tax.
+    rule: The ledger stores revenue as a negative number. The sign is turned here, once, and nowhere else.
+    source: ACDOCA, accounts 41000100 to 41000400
+    dax: -1 * CALCULATE(SUM('Journal'[Amount USD]), KEEPFILTERS('Account'[Statement] = "Revenue"))
+
+  - name: Lifting cost
+    folder: Finance
+    owner: Financial controller
+    format: usd
+    better: down
+    num: lifting_cost
+    definition: Cash cost of producing at the two sites. Head office, depreciation and royalty are left out.
+    rule: Accounts are mapped to reporting lines in one table owned by finance, not inside the report.
+    source: ACDOCA, accounts 65010000 to 65100000
+    dax: CALCULATE(SUM('Journal'[Amount USD]), KEEPFILTERS('Account'[Statement] = "Lifting cost"))
+
+  - name: Head office cost
+    folder: Finance
+    owner: Financial controller
+    format: usd
+    better: down
+    num: ga_cost
+    definition: Salaries, professional fees, IT and travel at head office.
+    rule: Posted in dirhams and converted by SAP at the peg of 3.6725.
+    source: ACDOCA, accounts 66010000 to 66040000
+    dax: CALCULATE(SUM('Journal'[Amount USD]), KEEPFILTERS('Account'[Statement] = "G&A"))
+
+  - name: Operating result
+    folder: Finance
+    owner: Financial controller
+    format: usd
+    better: up
+    derived: revenue - lifting_cost - ga_cost
+    definition: Revenue less lifting cost and head office cost.
+    rule: Built from the three measures above, so it can never disagree with them.
+    source: ACDOCA
+    dax: "[Revenue] - [Lifting cost] - [Head office cost]"
+
+  - name: Lifting cost budget
+    folder: Finance
+    owner: Financial controller
+    format: usd
+    better: none
+    num: lifting_budget
+    definition: Approved monthly budget for the same accounts and sites.
+    rule: Stored on the first day of the month, so a part of a month shows the whole month's budget or none.
+    source: Planning file, finance
+    dax: CALCULATE(SUM('Budget'[Budget USD]), KEEPFILTERS('Account'[Statement] = "Lifting cost"))
+
+  - name: Lifting cost over budget
+    folder: Finance
+    owner: Financial controller
+    format: usd
+    better: down
+    derived: lifting_cost - lifting_budget
+    definition: Actual minus budget. Positive means overspent.
+    rule: One sign convention for every cost variance in the report.
+    source: ACDOCA and planning file
+    dax: "[Lifting cost] - [Lifting cost budget]"
+
+  - name: Lifting cost over budget %
+    folder: Finance
+    owner: Financial controller
+    format: percent
+    better: down
+    derived: (lifting_cost - lifting_budget) / lifting_budget
+    definition: Overspend as a share of budget.
+    rule: Blank when there is no budget.
+    source: ACDOCA and planning file
+    dax: DIVIDE([Lifting cost over budget], [Lifting cost budget])
+
+  - name: Lifting cost per boe
+    folder: Finance
+    owner: Financial controller
+    format: usd2
+    better: down
+    num: lifting_cost
+    den: produced_boe
+    definition: Lifting cost divided by barrels of oil equivalent produced in the same period.
+    rule: 6 Mscf of gas counts as one barrel, one tonne of LPG as 7.6. A total divides the two totals; it is not an average of months.
+    source: ACDOCA over hydrocarbon allocation
+    dax: DIVIDE([Lifting cost], [Produced boe])
+
+  - name: Unit cost change
+    folder: Finance
+    owner: Financial controller
+    format: usd2
+    better: down
+    check: unit_cost_change
+    definition: Lifting cost per boe minus the month before.
+    rule: Compares with the previous calendar month, whatever period is on the page.
+    source: ACDOCA over hydrocarbon allocation
+    dax: |-
+      VAR Before = CALCULATE([Lifting cost per boe], DATEADD('Date'[Date], -1, MONTH))
+      RETURN IF(ISBLANK(Before) || ISBLANK([Lifting cost per boe]), BLANK(), [Lifting cost per boe] - Before)
+
+  - name: Unit cost change from spending
+    folder: Finance
+    owner: Financial controller
+    format: usd2
+    better: down
+    check: unit_cost_spend
+    definition: The part of the change caused by spending more or less, at this month's volume.
+    rule: Spending part plus volume part equals the whole change, with nothing left over.
+    source: ACDOCA over hydrocarbon allocation
+    dax: |-
+      VAR CostBefore = CALCULATE([Lifting cost], DATEADD('Date'[Date], -1, MONTH))
+      RETURN IF(ISBLANK(CostBefore), BLANK(), DIVIDE([Lifting cost] - CostBefore, [Produced boe]))
+
+  - name: Unit cost change from volume
+    folder: Finance
+    owner: Financial controller
+    format: usd2
+    better: down
+    check: unit_cost_volume
+    definition: The part caused by spreading last month's cost over more or fewer barrels.
+    rule: A shutdown raises unit cost even when nobody spends a dollar more. This measure shows how much.
+    source: ACDOCA over hydrocarbon allocation
+    dax: |-
+      VAR CostBefore = CALCULATE([Lifting cost], DATEADD('Date'[Date], -1, MONTH))
+      VAR VolumeBefore = CALCULATE([Produced boe], DATEADD('Date'[Date], -1, MONTH))
+      RETURN IF(ISBLANK(CostBefore) || ISBLANK([Produced boe]), BLANK(), DIVIDE(CostBefore, [Produced boe]) - DIVIDE(CostBefore, VolumeBefore))
+
+  - name: Revenue year to date
+    folder: Finance
+    owner: Financial controller
+    format: usd
+    better: up
+    check: revenue_ytd
+    definition: Revenue from 1 January to the last day in view.
+    rule: The financial year is the calendar year.
+    source: ACDOCA
+    dax: TOTALYTD([Revenue], 'Date'[Date])
+
+  # ---------------------------------------------------------------- operations
+  - name: Produced boe
+    folder: Operations
+    owner: Hydrocarbon accounting
+    format: number
+    better: up
+    num: produced_boe
+    definition: Gas, condensate, LPG and crude oil in barrels of oil equivalent.
+    rule: Conversion factors live in one table with a validity date.
+    source: Hydrocarbon allocation, daily
+    dax: SUM('Production'[Produced boe quantity])
+
+  - name: Production per day
+    folder: Operations
+    owner: Hydrocarbon accounting
+    format: number
+    better: up
+    check: production_per_day
+    definition: Produced boe divided by the days with a production report.
+    rule: A shut-in day counts as a day. A day not reported yet does not.
+    source: Hydrocarbon allocation, daily
+    dax: DIVIDE([Produced boe], DISTINCTCOUNT('Production'[Production date]))
+
+  - name: Deferred boe
+    folder: Operations
+    owner: Hydrocarbon accounting
+    format: number
+    better: down
+    num: deferred_boe
+    definition: Production that was possible and did not happen, from the deferment log.
+    rule: The log records gas. Condensate and LPG lost with it are added in proportion.
+    source: Deferment log and hydrocarbon allocation
+    dax: SUM('Deferment'[Deferred boe quantity])
+
+  - name: Production efficiency
+    folder: Operations
+    owner: Operations manager
+    format: percent
+    better: up
+    num: produced_boe
+    den: produced_boe + deferred_boe
+    definition: Produced boe as a share of what could have been produced.
+    rule: Planned and unplanned losses both count.
+    source: Hydrocarbon allocation and deferment log
+    dax: DIVIDE([Produced boe], [Produced boe] + [Deferred boe])
+
+  - name: Flared gas
+    folder: Operations
+    owner: HSE data steward
+    format: number1
+    better: down
+    num: flared_mmscf
+    definition: Gas burned at the flare, million standard cubic feet.
+    rule: Readings that arrive in thousand scf are converted by a logged steward correction.
+    source: Production report, daily
+    dax: SUM('Production'[Flared gas MMscf])
+
+  - name: Flaring intensity
+    folder: Operations
+    owner: HSE data steward
+    format: number1
+    better: down
+    num: 1000000 * flared_mmscf
+    den: produced_boe
+    definition: Standard cubic feet flared for each boe produced.
+    rule: Makes a small and a large site comparable.
+    source: Production report, daily
+    dax: DIVIDE([Flared gas] * 1000000, [Produced boe])
+
+  # ---------------------------------------------------------------- maintenance
+  - name: Preventive maintenance compliance
+    zero: true
+    folder: Maintenance
+    owner: Maintenance planning
+    format: percent
+    better: up
+    num: pm_on_time
+    den: pm_due
+    definition: Share of preventive orders completed no later than seven days after the due date.
+    rule: Counted in the month they were due. Orders still inside the seven days are left out.
+    source: AUFK, AFIH, AFKO
+    dax: |-
+      VAR OnTime = CALCULATE(COUNTROWS('Maintenance order'), 'Maintenance order'[Compliance] = "On time", USERELATIONSHIP('Maintenance order'[Due date], 'Date'[Date]))
+      VAR Judged = CALCULATE(COUNTROWS('Maintenance order'), 'Maintenance order'[Compliance] IN {"On time", "Late"}, USERELATIONSHIP('Maintenance order'[Due date], 'Date'[Date]))
+      RETURN DIVIDE(OnTime + 0, Judged)
+
+  - name: Breakdown orders
+    folder: Maintenance
+    owner: Maintenance planning
+    format: number
+    better: down
+    num: breakdowns
+    definition: Corrective orders raised after a failure.
+    rule: Counted in the month the order was created.
+    source: AUFK, QMEL
+    dax: CALCULATE(COUNTROWS('Maintenance order'), KEEPFILTERS('Maintenance order'[Order type] = "Breakdown"))
+
+  - name: Downtime hours
+    folder: Maintenance
+    owner: Maintenance planning
+    format: number
+    better: down
+    num: downtime_hours
+    definition: Hours a machine stood still, from the malfunction start and end in the notification.
+    rule: Hours belong to the month the breakdown order was created.
+    source: QMEL, QMIH
+    dax: CALCULATE(SUM('Maintenance order'[Hours down]), KEEPFILTERS('Maintenance order'[Order type] = "Breakdown"))
+
+  - name: Mean time to repair
+    folder: Maintenance
+    owner: Maintenance planning
+    format: number1
+    better: down
+    num: downtime_hours
+    den: breakdowns_down
+    definition: Downtime hours per breakdown that stopped the machine.
+    rule: Breakdowns without downtime are left out, otherwise small defects hide long repairs.
+    source: QMEL, QMIH
+    dax: DIVIDE([Downtime hours], CALCULATE([Breakdown orders], 'Maintenance order'[Hours down] > 0))
+
+  - name: Maintenance cost
+    folder: Maintenance
+    owner: Maintenance planning
+    format: usd
+    better: down
+    num: maintenance_cost
+    definition: Lifting cost posted to a maintenance order.
+    rule: Taken from the ledger, not from the order's planned cost.
+    source: ACDOCA with order number
+    dax: CALCULATE([Lifting cost], FILTER('Journal', NOT ISBLANK('Journal'[Order no])))
+
+  # ---------------------------------------------------------------- supply chain
+  - name: On-time delivery
+    zero: true
+    folder: Supply chain
+    owner: Procurement
+    format: percent
+    better: up
+    num: po_on_time
+    den: po_due
+    definition: Share of stock order lines that arrived by the first promised date.
+    rule: Measured on the first promise (SLFDT). An open line past its promise counts as late.
+    source: EKPO, EKET, EKBE
+    dax: |-
+      VAR Due = CALCULATE(COUNTROWS('PO line'), 'PO line'[Due] = TRUE(), 'PO line'[Line type] = "Stock")
+      VAR InTime = CALCULATE(COUNTROWS('PO line'), 'PO line'[Due] = TRUE(), 'PO line'[Line type] = "Stock", 'PO line'[Late] = FALSE())
+      RETURN DIVIDE(InTime + 0, Due)
+
+  - name: On-time delivery after rescheduling
+    zero: true
+    folder: Supply chain
+    owner: Procurement
+    format: percent
+    better: none
+    num: po_on_time_moved
+    den: po_due
+    definition: The same share measured on the latest agreed date.
+    rule: Shown only next to the first one. Moving the date (EINDT) is how a late line stops looking late.
+    source: EKPO, EKET, EKBE
+    dax: |-
+      VAR Due = CALCULATE(COUNTROWS('PO line'), 'PO line'[Due] = TRUE(), 'PO line'[Line type] = "Stock")
+      VAR InTime = CALCULATE(COUNTROWS('PO line'), 'PO line'[Due] = TRUE(), 'PO line'[Line type] = "Stock", 'PO line'[Late after rescheduling] = FALSE())
+      RETURN DIVIDE(InTime + 0, Due)
+
+  - name: Average days late
+    folder: Supply chain
+    owner: Procurement
+    format: number1
+    better: down
+    num: days_late
+    den: po_late
+    definition: Days past the first promise, for late lines only.
+    rule: Lines on time are left out, so early deliveries cannot cancel late ones.
+    source: EKET, EKBE
+    dax: CALCULATE(AVERAGE('PO line'[Days late]), 'PO line'[Late] = TRUE(), 'PO line'[Due] = TRUE(), 'PO line'[Line type] = "Stock")
+
+  - name: Open order value
+    folder: Supply chain
+    owner: Procurement
+    format: usd
+    better: none
+    num: open_po_value
+    definition: Value of order lines that have not been delivered in full.
+    rule: Placed in the month of the first promised date.
+    source: EKPO, EKBE
+    dax: CALCULATE(SUM('PO line'[Net value USD]), 'PO line'[Open] = TRUE())
+
+  - name: Ordered value
+    folder: Supply chain
+    owner: Procurement
+    format: usd
+    better: none
+    num: ordered_value
+    definition: Value of order lines by the date the order was placed.
+    rule: Uses the order date instead of the promised date.
+    source: EKKO, EKPO
+    dax: CALCULATE(SUM('PO line'[Net value USD]), USERELATIONSHIP('PO line'[PO date], 'Date'[Date]))
+
+  - name: Critical spares past need-by date
+    folder: Supply chain
+    owner: Maintenance planning
+    format: number
+    better: down
+    num: critical_missing
+    definition: Open order lines for critical spares whose need-by date has passed.
+    rule: The need-by date comes from the reservation of the maintenance order, not from the purchase order.
+    source: EKPO, RESB, MARC
+    dax: CALCULATE(COUNTROWS('PO line'), 'PO line'[Critical] = TRUE(), 'PO line'[Open] = TRUE(), 'PO line'[Misses need-by date] = TRUE())
+
+  # ---------------------------------------------------------------- HSE
+  - name: Hours worked
+    folder: HSE
+    owner: HSE data steward
+    format: number
+    better: none
+    num: exposure_hours
+    definition: Hours worked by employees and contractors together.
+    rule: Contractors carry most of the exposure and are always included.
+    source: HSE monthly return
+    dax: SUM('Exposure hours'[Hours])
+
+  - name: Recordable injuries
+    folder: HSE
+    owner: HSE data steward
+    format: number
+    better: down
+    num: recordables
+    definition: Medical treatment, restricted work and lost time injuries.
+    rule: First aid cases are counted separately.
+    source: SAP EHS incident log
+    dax: CALCULATE(COUNTROWS('Safety event'), 'Safety event'[Recordable] = TRUE())
+
+  - name: TRIR
+    folder: HSE
+    owner: HSE data steward
+    format: number2
+    better: down
+    num: 1000000 * recordables
+    den: exposure_hours
+    definition: Total recordable injury rate, recordable injuries per million hours worked.
+    rule: Per million hours, as IOGP reports it. OSHA uses 200,000 hours, which gives a number five times smaller. A month without injuries shows 0, not an empty cell.
+    source: SAP EHS incident log and HSE return
+    zero: true
+    dax: DIVIDE(([Recordable injuries] + 0) * 1000000, [Hours worked])
+
+  - name: TRIR last 12 months
+    folder: HSE
+    owner: HSE data steward
+    format: number2
+    better: down
+    check: trir_12m
+    definition: TRIR over the twelve months ending with the last month in view.
+    rule: One injury moves a monthly rate too much to say anything. Twelve months is the shortest window shown to the board.
+    source: SAP EHS incident log and HSE return
+    dax: CALCULATE([TRIR], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH))
+
+  - name: Near misses per million hours
+    folder: HSE
+    owner: HSE data steward
+    format: number1
+    better: none
+    num: 1000000 * near_misses
+    den: exposure_hours
+    definition: Near misses reported per million hours worked.
+    rule: More can mean more danger or better reporting, so it has no good or bad color.
+    source: SAP EHS incident log and HSE return
+    zero: true
+    dax: DIVIDE((CALCULATE(COUNTROWS('Safety event'), 'Safety event'[Event type] = "Near miss") + 0) * 1000000, [Hours worked])
+
+  # ---------------------------------------------------------------- people
+  - name: Headcount
+    folder: People
+    owner: HR business partner
+    format: number
+    better: none
+    num: headcount
+    semi_additive: true
+    definition: Employees on the payroll at the end of the last month in view.
+    rule: A quarter shows its last month. Adding three month-ends would count everybody three times.
+    source: SuccessFactors, employee file
+    dax: CALCULATE(SUM('Workforce'[People]), LASTDATE('Workforce'[Month start]))
+
+  - name: Emiratisation rate
+    zero: true
+    folder: People
+    owner: HR business partner
+    format: percent
+    better: up
+    num: uae_nationals
+    den: headcount
+    semi_additive: true
+    definition: UAE nationals as a share of headcount at month end.
+    rule: Same moment as headcount. The month is fixed first and nationals are picked second, otherwise a team without nationals would fall back to an older month.
+    source: SuccessFactors, employee file
+    dax: |-
+      VAR Nationals = CALCULATE(CALCULATE(SUM('Workforce'[People]), KEEPFILTERS('Workforce'[UAE national] = TRUE())), LASTDATE('Workforce'[Month start]))
+      RETURN DIVIDE(Nationals + 0, [Headcount])
+
+  - name: Overtime hours
+    folder: People
+    owner: HR business partner
+    format: number
+    better: down
+    num: overtime_hours
+    definition: Overtime worked by operations, maintenance and logistics staff.
+    rule: Office staff are not paid overtime and are left out.
+    source: Time management export
+    dax: SUM('Workforce'[Overtime worked])
+
+  - name: Average base salary
+    folder: People
+    owner: HR business partner
+    format: usd
+    better: none
+    num: base_salary
+    den: headcount
+    semi_additive: true
+    confidential: true
+    definition: Monthly base salary per employee at month end.
+    rule: Built on a column hidden by object-level security. Outside HR the measure does not exist.
+    source: SuccessFactors, employee file
+    dax: DIVIDE(CALCULATE(SUM('Workforce'[Base salary USD]), LASTDATE('Workforce'[Month start])), [Headcount])
+
+  # ---------------------------------------------------------------- trust
+  - name: Quality rules passed
+    folder: Data quality
+    owner: Data platform
+    format: percent
+    better: up
+    check: rules_passed
+    definition: Share of data quality rules that found nothing wrong in the last run.
+    rule: Shown on every page, so a reader knows how far to trust the numbers above it.
+    source: Quality gate notebook
+    dax: DIVIDE(CALCULATE(COUNTROWS('Quality rule'), 'Quality rule'[Status] = "Pass") + 0, COUNTROWS('Quality rule'))

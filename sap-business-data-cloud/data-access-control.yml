@@ -1,0 +1,18 @@
+# Row-level access in Datasphere: data access control DAC_PLANT on every fact in space W2B_PRODUCTS.
+# The same people get the same rows in all three places. tests/test_sap_bdc.py compares this file with the
+# DCL roles in sap-s4hana/ and the roles in kpi/model.yml.
+name: DAC_PLANT
+structure: Operator and values
+permissions_entity: W2B_PLANT_PERMISSION      # filled from the SAP authorization object M_BEST_WRK every night
+identifier_column: SAP_USER
+criteria:
+  - {column: PLANT, applies_to: Plant}
+permissions:                                  # example rows
+  - {SAP_USER: HAZM.MANAGER@SAMBUK.EXAMPLE, PLANT: "2100"}
+  - {SAP_USER: RIMAL.MANAGER@SAMBUK.EXAMPLE, PLANT: "3100"}
+  - {SAP_USER: BOARD@SAMBUK.EXAMPLE, PLANT: "*"}
+applied_to: [V_PURCHASE_ORDER_COMMITMENT]
+same_rule_elsewhere:
+  s4hana: DCL with aspect pfcg_auth on M_BEST_WRK
+  fabric: security.can_read_site on the warehouse
+  power_bi: role "Site manager"

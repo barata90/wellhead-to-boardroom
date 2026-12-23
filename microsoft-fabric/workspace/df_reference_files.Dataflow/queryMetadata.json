@@ -1,0 +1,51 @@
+{
+  "formatVersion": "202502",
+  "computeEngineSettings": {},
+  "name": "df_reference_files",
+  "queryGroups": [],
+  "documentLocale": "en-US",
+  "queriesMetadata": {
+    "FinanceSite": {
+      "queryId": "d80fb8c2-b684-57a5-82f0-a269687aef33",
+      "queryName": "FinanceSite",
+      "loadEnabled": false
+    },
+    "ReadSheet": {
+      "queryId": "7282367c-a746-5bc6-8555-ac71de0ec1d3",
+      "queryName": "ReadSheet",
+      "loadEnabled": false
+    },
+    "budget": {
+      "queryId": "1196cd66-0e8e-5305-93ef-8487c1f696e7",
+      "queryName": "budget"
+    },
+    "budget_DataDestination": {
+      "queryId": "42c2d16c-9781-596a-bcd8-253344cd6237",
+      "queryName": "budget_DataDestination",
+      "isHidden": true,
+      "loadEnabled": false
+    },
+    "reporting_line": {
+      "queryId": "d37e6bba-6065-5968-a1a2-850e1e884ae1",
+      "queryName": "reporting_line"
+    },
+    "reporting_line_DataDestination": {
+      "queryId": "f7c921bf-f2b2-59ce-97c5-069ade1bea04",
+      "queryName": "reporting_line_DataDestination",
+      "isHidden": true,
+      "loadEnabled": false
+    }
+  },
+  "connections": [
+    {
+      "path": "https://sambuk.sharepoint.com/sites/finance",
+      "kind": "SharePoint",
+      "connectionId": "3ed166c8-666d-5d76-bdee-e8f888dfbbe0"
+    },
+    {
+      "path": "Lakehouse",
+      "kind": "Lakehouse",
+      "connectionId": "04036917-2399-5494-b13b-b9f7cc8f0153"
+    }
+  ]
+}

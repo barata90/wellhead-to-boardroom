@@ -1,0 +1,6 @@
+@EndUserText.label: 'Malfunction: maintenance plant'
+@MappingRole: true
+define role ZI_W2B_Malfunction {
+  grant select on ZI_W2B_Malfunction
+    where ( MaintenancePlant ) = aspect pfcg_auth( I_SWERK, SWERK );
+}

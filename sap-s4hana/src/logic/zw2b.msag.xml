@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_MSAG" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <T100A>
+    <ARBGB>ZW2B</ARBGB>
+    <MASTERLANG>E</MASTERLANG>
+    <STEXT>Wellhead to boardroom</STEXT>
+   </T100A>
+   <T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZW2B</ARBGB>
+     <MSGNR>001</MSGNR>
+     <TEXT>&amp;1 usually delivers &amp;2 days late: expect &amp;3, needed by &amp;4</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZW2B</ARBGB>
+     <MSGNR>002</MSGNR>
+     <TEXT>No open GR/IR items for this selection</TEXT>
+    </T100>
+    <T100>
+     <SPRSL>E</SPRSL>
+     <ARBGB>ZW2B</ARBGB>
+     <MSGNR>003</MSGNR>
+     <TEXT>No authorization to display company code &amp;1</TEXT>
+    </T100>
+   </T100>
+  </asx:values>
+ </asx:abap>
+</abapGit>

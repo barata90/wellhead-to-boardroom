@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_40_quality_gate",
+    "description": "Run quality/rules.yml and stop the run on a blocking failure"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "19e81d64-1195-5a17-8894-dfb4869f34e0"
+  }
+}

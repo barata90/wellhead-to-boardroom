@@ -1,0 +1,7 @@
+/// Orders, suppliers and maintenance at every site. People data is out of scope.
+role 'Supply chain'
+	modelPermission: read
+
+	tablePermission Workforce
+		metadataPermission: none
+

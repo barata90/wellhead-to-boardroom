@@ -1,0 +1,61 @@
+{
+  "global": {
+    "files": "/{src,test}/**/*.*",
+    "skipGeneratedGatewayClasses": true
+  },
+  "syntax": {
+    "version": "v757",
+    "errorNamespace": "^(Z|Y|LCL_|LTCL_|TY_|LIF_)",
+    "globalConstants": [],
+    "globalMacros": [
+      "mmpur_metafield",
+      "mmpur_message"
+    ]
+  },
+  "rules": {
+    "parser_error": true,
+    "check_syntax": true,
+    "cds_parser_error": true,
+    "cds_check_syntax": true,
+    "cds_association_name": true,
+    "allowed_object_types": false,
+    "xml_consistency": true,
+    "unknown_types": true,
+    "unused_variables": true,
+    "unused_methods": true,
+    "unused_types": true,
+    "sql_escape_host_variables": true,
+    "select_add_order_by": false,
+    "dangerous_statement": true,
+    "select_performance": true,
+    "exit_or_check": true,
+    "obsolete_statement": true,
+    "functional_writing": true,
+    "keyword_case": {
+      "style": "upper",
+      "ignoreExceptions": true
+    },
+    "indentation": {
+      "selectionScreenBlockIndentation": true
+    },
+    "line_length": {
+      "length": 130
+    },
+    "empty_statement": true,
+    "method_length": {
+      "statements": 60
+    },
+    "cyclomatic_complexity": {
+      "max": 15
+    },
+    "avoid_use": true,
+    "authority_check": false,
+    "local_testclass_consistency": true,
+    "no_public_attributes": true,
+    "prefer_inline": false,
+    "superclass_final": true,
+    "when_others_last": true,
+    "whitespace_end": true,
+    "max_one_statement": true
+  }
+}

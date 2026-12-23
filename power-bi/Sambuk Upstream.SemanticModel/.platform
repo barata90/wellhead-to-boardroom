@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Sambuk Upstream",
+    "description": "Finance, operations, maintenance, supply chain, HSE and people on one star schema"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "1f74f223-1e52-5b38-af5d-eb345257f84b"
+  }
+}

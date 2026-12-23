@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_00_shared",
+    "description": "Paths, run id and helpers used by every notebook"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4e1c04d8-da24-5237-87e2-0e30e38544dc"
+  }
+}

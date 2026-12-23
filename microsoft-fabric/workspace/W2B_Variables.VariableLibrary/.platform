@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "VariableLibrary",
+    "displayName": "W2B_Variables",
+    "description": "Everything that differs between development, test and production"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "8dc32ea1-16a5-544b-845e-0b349e44f9e2"
+  }
+}

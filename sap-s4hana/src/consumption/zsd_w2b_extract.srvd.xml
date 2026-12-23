@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_SRVD" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <SRVD>
+    <METADATA>
+     <NAME>ZSD_W2B_EXTRACT</NAME>
+     <TYPE>SRVD/SRV</TYPE>
+     <DESCRIPTION>Wellhead to boardroom: extraction API</DESCRIPTION>
+     <LANGUAGE>EN</LANGUAGE>
+     <MASTER_LANGUAGE>EN</MASTER_LANGUAGE>
+     <ABAP_LANGUAGE_VERSION>X</ABAP_LANGUAGE_VERSION>
+     <SRVD_SOURCE_TYPE>S</SRVD_SOURCE_TYPE>
+    </METADATA>
+   </SRVD>
+  </asx:values>
+ </asx:abap>
+</abapGit>

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/variableLibrary/definition/variables/1.0.0/schema.json",
+  "variables": [
+    {
+      "name": "KeyVaultUrl",
+      "note": "Secrets are read from here at run time, never stored in an item",
+      "type": "String",
+      "value": "https://kv-w2b-dev.vault.azure.net/"
+    },
+    {
+      "name": "ODataServiceUrl",
+      "note": "Small SAP tables with change tracking",
+      "type": "String",
+      "value": "https://s4-dev.sambuk.example/sap/opu/odata4/sap/zsb_w2b_extract/srvd_a2x/sap/zsd_w2b_extract/0001/"
+    },
+    {
+      "name": "AlertAddress",
+      "note": "Who hears about a failed run",
+      "type": "String",
+      "value": "data-platform-dev@sambuk.example"
+    },
+    {
+      "name": "MonthsToReplace",
+      "note": "How many months of the ledger are published again every night",
+      "type": "String",
+      "value": "2"
+    }
+  ]
+}

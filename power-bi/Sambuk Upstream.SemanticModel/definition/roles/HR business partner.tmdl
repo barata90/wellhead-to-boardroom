@@ -1,0 +1,4 @@
+/// People data at every site, including pay by job family.
+role 'HR business partner'
+	modelPermission: read
+

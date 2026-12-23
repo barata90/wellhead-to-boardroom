@@ -1,0 +1,6 @@
+@EndUserText.label: 'MaterialPlant: plant'
+@MappingRole: true
+define role ZI_W2B_MaterialPlant {
+  grant select on ZI_W2B_MaterialPlant
+    where ( Plant ) = aspect pfcg_auth( M_MATE_WRK, WERKS, ACTVT = '03' );
+}

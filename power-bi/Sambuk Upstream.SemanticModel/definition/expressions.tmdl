@@ -1,0 +1,16 @@
+/// SQL endpoint of W2B_Warehouse. Set per environment by the release pipeline.
+expression SqlEndpoint = "dev-endpoint.datawarehouse.fabric.microsoft.com" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = "Text"]
+	lineageTag: 1a78933e-418d-6052-8510-a20a1fdf7852
+
+/// Database name.
+expression Warehouse = "W2B_Warehouse" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = "Text"]
+	lineageTag: 4ed74cdb-3b8d-7146-34aa-c62cbd82efb0
+
+/// Incremental refresh fills this in.
+expression RangeStart = #datetime(2025, 1, 1, 0, 0, 0) meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = "DateTime"]
+	lineageTag: f1749226-802d-9deb-1b1d-b0702c1f36c5
+
+/// Incremental refresh fills this in.
+expression RangeEnd = #datetime(2027, 1, 1, 0, 0, 0) meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = "DateTime"]
+	lineageTag: 935b6951-602c-4dfa-c614-112d5932a914
+

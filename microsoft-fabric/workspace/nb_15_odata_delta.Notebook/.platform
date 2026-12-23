@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_15_odata_delta",
+    "description": "Small SAP tables over OData V4 with delta links"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "212ff565-ffb6-5e0f-9ac1-70a3b8c96b14"
+  }
+}

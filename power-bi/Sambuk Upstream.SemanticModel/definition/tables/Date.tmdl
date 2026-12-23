@@ -1,0 +1,82 @@
+/// One row per calendar day. Marked as the date table.
+table Date
+	lineageTag: c547a43b-9fd5-92b8-19a1-ff52b64a6333
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd mmm yyyy
+		lineageTag: 594cc200-2896-44e6-6579-4168c2bd778d
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 16bf8355-857d-9b5d-af0e-3580a6baab70
+		summarizeBy: none
+		sourceColumn: Year
+
+	column Quarter
+		dataType: string
+		lineageTag: 96930b37-2d22-8abf-8374-fd94fbb07dca
+		summarizeBy: none
+		sourceColumn: Quarter
+
+	column Month
+		dataType: string
+		lineageTag: 1121be2f-a916-7a9c-e46c-53058735d1f5
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month start'
+
+	column 'Month start'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 3e2bb2e5-42a7-7b68-3c43-c307a1100908
+		summarizeBy: none
+		sourceColumn: Month start
+
+	column Year-month
+		dataType: string
+		lineageTag: e654b613-9a8e-90ea-a79b-7e9f22b7f3ab
+		summarizeBy: none
+		sourceColumn: Year-month
+
+	column 'Closed month'
+		dataType: boolean
+		lineageTag: 4e47c7fe-a643-560f-7a4b-5e505e2ef8af
+		summarizeBy: none
+		sourceColumn: Closed month
+
+	hierarchy Calendar
+		lineageTag: 068d2c05-aed7-1056-0c0c-2fe7b99bc9c2
+
+		level Year
+			lineageTag: e193c58b-9274-25fb-8157-aa07a59acb07
+			column: Year
+
+		level Quarter
+			lineageTag: 5258e041-1ada-4680-5faa-03ca592d39c0
+			column: Quarter
+
+		level Month
+			lineageTag: d0aed442-0691-6f9e-fcc3-6d0523cb4632
+			column: Month
+
+		level Date
+			lineageTag: 368a320c-3d8b-a756-bd17-170ab2096970
+			column: Date
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpoint, Warehouse),
+				    Data = Source{[Schema = "gold", Item = "dim_date"]}[Data],
+				    Chosen = Table.SelectColumns(Data, {"date", "year", "quarter", "month", "month_start", "year_month", "is_closed_month"}),
+				    Named = Table.RenameColumns(Chosen, {{"date", "Date"}, {"year", "Year"}, {"quarter", "Quarter"}, {"month", "Month"}, {"month_start", "Month start"}, {"year_month", "Year-month"}, {"is_closed_month", "Closed month"}})
+				in
+				    Named
+

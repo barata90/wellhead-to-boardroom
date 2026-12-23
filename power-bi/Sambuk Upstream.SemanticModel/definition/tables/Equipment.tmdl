@@ -1,0 +1,53 @@
+/// Equipment master with the tag people use on site.
+table Equipment
+	lineageTag: cd58eccc-5853-d2be-c860-adc00d2a8136
+
+	column 'Equipment id'
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: d6fc97d4-06be-aa98-1e6b-8c69b03f6a18
+		summarizeBy: none
+		sourceColumn: Equipment id
+
+	column Tag
+		dataType: string
+		lineageTag: ec744713-67ae-f49c-98fb-d4cef1be65a2
+		summarizeBy: none
+		sourceColumn: Tag
+
+	column Equipment
+		dataType: string
+		lineageTag: c206b58d-59f3-632c-2475-4bdbabf4ee87
+		summarizeBy: none
+		sourceColumn: Equipment
+
+	column 'Equipment class'
+		dataType: string
+		lineageTag: 96850482-1163-340e-8680-ac42a4a2b74c
+		summarizeBy: none
+		sourceColumn: Equipment class
+
+	column 'Functional location'
+		dataType: string
+		lineageTag: a383b0c0-efab-5206-2ba7-0081a7bfc9b1
+		summarizeBy: none
+		sourceColumn: Functional location
+
+	column Criticality
+		dataType: string
+		lineageTag: f688d416-b44a-2a2d-5038-b76595ccc356
+		summarizeBy: none
+		sourceColumn: Criticality
+
+	partition Equipment = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpoint, Warehouse),
+				    Data = Source{[Schema = "gold", Item = "dim_equipment"]}[Data],
+				    Chosen = Table.SelectColumns(Data, {"equipment_id", "tag", "equipment", "equipment_class", "functional_location", "criticality"}),
+				    Named = Table.RenameColumns(Chosen, {{"equipment_id", "Equipment id"}, {"tag", "Tag"}, {"equipment", "Equipment"}, {"equipment_class", "Equipment class"}, {"functional_location", "Functional location"}, {"criticality", "Criticality"}})
+				in
+				    Named
+

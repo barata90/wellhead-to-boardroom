@@ -1,0 +1,470 @@
+{
+  "properties": {
+    "description": "Owner: data platform. Runbook: docs/runbook.md",
+    "activities": [
+      {
+        "name": "Refresh reference files",
+        "type": "RefreshDataflow",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 120,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "dataflowId": "5e8a9542-e678-5dc8-8d4f-55905f63f2fd",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "notifyOption": "NoNotification",
+          "dataflowType": "DataflowFabric"
+        }
+      },
+      {
+        "name": "Small SAP tables over OData",
+        "type": "TridentNotebook",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 120,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "notebookId": "212ff565-ffb6-5e0f-9ac1-70a3b8c96b14",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        }
+      },
+      {
+        "name": "Bronze",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "Refresh reference files",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "Small SAP tables over OData",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 120,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "notebookId": "f2c01add-9cbc-5fba-b73f-73e6e7b9fad6",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        }
+      },
+      {
+        "name": "Silver",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "Bronze",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 120,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "notebookId": "063d85f2-e7d7-5f07-ab66-1cdbefae577e",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        }
+      },
+      {
+        "name": "Gold",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "Silver",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 120,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "notebookId": "82c037d7-b146-552a-aa69-7e231f15339c",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        }
+      },
+      {
+        "name": "Quality gate",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "Gold",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 120,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "notebookId": "19e81d64-1195-5a17-8894-dfb4869f34e0",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        }
+      },
+      {
+        "name": "Reconcile with SAP",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "Gold",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 120,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "notebookId": "18c9d43d-cd03-556c-8db4-5af29a5c867c",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        }
+      },
+      {
+        "name": "Meter balance",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "Silver",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 120,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "notebookId": "f060d278-aefa-5aae-a708-f280fb23bee7",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        }
+      },
+      {
+        "name": "Spare risk",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "Gold",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 120,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "notebookId": "8871dc0b-c211-5ef6-98a5-9b91e3cd7525",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        }
+      },
+      {
+        "name": "Publish dimensions",
+        "type": "SqlServerStoredProcedure",
+        "dependsOn": [
+          {
+            "activity": "Quality gate",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "Reconcile with SAP",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "Spare risk",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 120,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "storedProcedureName": "[ops].[publish_dimensions]",
+          "storedProcedureParameters": {
+            "run_id": {
+              "type": "String",
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              }
+            }
+          }
+        },
+        "linkedService": {
+          "name": "W2B_Warehouse",
+          "objectId": "51970f38-ae8d-599a-aeff-ce38a49b5ab6",
+          "properties": {
+            "annotations": [],
+            "type": "DataWarehouse",
+            "typeProperties": {
+              "endpoint": "warehouse-endpoint-set-by-parameter-yml",
+              "artifactId": "e4663a87-42f1-5d37-a5df-a0cb66014051",
+              "workspaceId": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        }
+      },
+      {
+        "name": "Publish facts",
+        "type": "SqlServerStoredProcedure",
+        "dependsOn": [
+          {
+            "activity": "Publish dimensions",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 120,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "storedProcedureName": "[ops].[publish_facts]",
+          "storedProcedureParameters": {
+            "run_id": {
+              "type": "String",
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              }
+            }
+          }
+        },
+        "linkedService": {
+          "name": "W2B_Warehouse",
+          "objectId": "51970f38-ae8d-599a-aeff-ce38a49b5ab6",
+          "properties": {
+            "annotations": [],
+            "type": "DataWarehouse",
+            "typeProperties": {
+              "endpoint": "warehouse-endpoint-set-by-parameter-yml",
+              "artifactId": "e4663a87-42f1-5d37-a5df-a0cb66014051",
+              "workspaceId": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        }
+      },
+      {
+        "name": "Publish ledger",
+        "type": "SqlServerStoredProcedure",
+        "dependsOn": [
+          {
+            "activity": "Publish facts",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 120,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "storedProcedureName": "[ops].[publish_journal]",
+          "storedProcedureParameters": {
+            "run_id": {
+              "type": "String",
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              }
+            },
+            "from": {
+              "type": "DateTime",
+              "value": {
+                "value": "@startOfMonth(addToTime(utcNow(), mul(-1, int(pipeline().libraryVariables.MonthsToReplace)), 'Month'))",
+                "type": "Expression"
+              }
+            }
+          }
+        },
+        "linkedService": {
+          "name": "W2B_Warehouse",
+          "objectId": "51970f38-ae8d-599a-aeff-ce38a49b5ab6",
+          "properties": {
+            "annotations": [],
+            "type": "DataWarehouse",
+            "typeProperties": {
+              "endpoint": "warehouse-endpoint-set-by-parameter-yml",
+              "artifactId": "e4663a87-42f1-5d37-a5df-a0cb66014051",
+              "workspaceId": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        }
+      },
+      {
+        "name": "Refresh semantic model",
+        "type": "PBISemanticModelRefresh",
+        "dependsOn": [
+          {
+            "activity": "Publish ledger",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "Meter balance",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 120,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "method": "post",
+          "waitOnCompletion": true,
+          "commitMode": "Transactional",
+          "operationType": "SemanticModelRefresh",
+          "groupId": "00000000-0000-0000-0000-000000000000",
+          "datasetId": "1f74f223-1e52-5b38-af5d-eb345257f84b"
+        },
+        "externalReferences": {
+          "connection": "70f06663-2c14-539a-84d0-c0fa6cadb41f"
+        }
+      },
+      {
+        "name": "Tell Power Automate it worked",
+        "type": "WebActivity",
+        "dependsOn": [
+          {
+            "activity": "Refresh semantic model",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 120,
+          "secureInput": true,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "method": "POST",
+          "relativeUrl": "",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "value": "{\"runId\": \"@{pipeline().RunId}\", \"pipeline\": \"@{pipeline().Pipeline}\", \"status\": \"Succeeded\", \"detail\": \"Report refreshed\", \"startedAt\": \"@{pipeline().TriggerTime}\"}",
+            "type": "Expression"
+          }
+        },
+        "externalReferences": {
+          "connection": "f1e18f29-be0c-58eb-8781-60db5c072316"
+        }
+      },
+      {
+        "name": "Tell Power Automate it failed",
+        "type": "WebActivity",
+        "dependsOn": [
+          {
+            "activity": "Refresh semantic model",
+            "dependencyConditions": [
+              "Failed",
+              "Skipped"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 120,
+          "secureInput": true,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "method": "POST",
+          "relativeUrl": "",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": {
+            "value": "{\"runId\": \"@{pipeline().RunId}\", \"pipeline\": \"@{pipeline().Pipeline}\", \"status\": \"Failed\", \"detail\": \"The report still shows the last good run. Open the pipeline run for the failing step.\", \"startedAt\": \"@{pipeline().TriggerTime}\"}",
+            "type": "Expression"
+          }
+        },
+        "externalReferences": {
+          "connection": "f1e18f29-be0c-58eb-8781-60db5c072316"
+        }
+      }
+    ],
+    "libraryVariables": {
+      "MonthsToReplace": {
+        "type": "String",
+        "variableName": "MonthsToReplace",
+        "libraryName": "W2B_Variables"
+      }
+    },
+    "concurrency": 1
+  }
+}

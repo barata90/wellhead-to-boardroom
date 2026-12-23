@@ -1,0 +1,74 @@
+# One report layout, two renderers: Power BI (PBIR) and NusaBI. Grid of 24 columns; at = [x, y, width, height].
+# A name without brackets is a measure from catalog.yml. Table[Column] is a column.
+name: Sambuk Energy, from wellhead to boardroom
+pages:
+  - id: month
+    name: The month
+    question: How did the month go, and what needs a decision?
+    visuals:
+      - {id: s_month, type: slicer, at: [0, 0, 4, 4], title: Month, field: "Date[Year-month]", pick: ["2026-03"], single: true}
+      - {id: s_site, type: slicer, at: [0, 4, 4, 4], title: Site, field: "Site[Site]", sync: Site}
+      - {id: c_unit, type: card, at: [4, 0, 5, 4], values: [Lifting cost per boe]}
+      - {id: c_day, type: card, at: [9, 0, 5, 4], values: [Production per day]}
+      - {id: c_eff, type: card, at: [14, 0, 5, 4], values: [Production efficiency]}
+      - {id: c_res, type: card, at: [19, 0, 5, 4], values: [Operating result]}
+      - {id: c_otd, type: card, at: [4, 4, 5, 4], values: [On-time delivery]}
+      - {id: c_pm, type: card, at: [9, 4, 5, 4], values: [Preventive maintenance compliance]}
+      - {id: c_trir, type: card, at: [14, 4, 5, 4], values: [TRIR last 12 months]}
+      - {id: c_trust, type: card, at: [19, 4, 5, 4], values: [Quality rules passed]}
+      - {id: w_over, type: waterfall, at: [0, 8, 12, 10], title: "Where lifting cost went over budget", category: "Account[Category]", values: [Lifting cost over budget], only: {"Account[Statement]": [Lifting cost]}}
+      - {id: b_defer, type: bar, at: [12, 8, 12, 10], title: "What kept oil and gas in the ground, boe", axis: "Deferment[Reason]", values: [Deferred boe], labels: true}
+      - {id: m_site, type: matrix, at: [0, 18, 24, 6], title: "The sites side by side", rows: ["Site[Site]"], values: [Produced boe, Lifting cost per boe, Production efficiency, Flaring intensity, On-time delivery, Downtime hours, Overtime hours]}
+
+  - id: cost
+    name: Cost per barrel
+    question: Did we spend more, or produce less?
+    visuals:
+      - {id: s_year, type: slicer, at: [0, 0, 4, 4], title: Year, field: "Date[Year]", pick: [2026], sync: Year}
+      - {id: s_site2, type: slicer, at: [0, 4, 4, 5], title: Site, field: "Site[Site]", sync: Site}
+      - {id: l_unit, type: line, at: [4, 0, 20, 9], title: "Lifting cost per boe, USD", axis: "Date[Month]", values: [Lifting cost per boe], labels: true}
+      - {id: k_why, type: column, at: [0, 9, 12, 10], title: "Change from the month before: spending or volume", axis: "Date[Month]", values: [Unit cost change from spending, Unit cost change from volume], stacking: stacked}
+      - {id: x_var, type: matrix, at: [12, 9, 12, 14], title: "Over or under budget by cost line, USD", rows: ["Account[Category]"], columns: ["Date[Quarter]"], values: [Lifting cost over budget], heat: Lifting cost over budget, only: {"Account[Statement]": [Lifting cost]}}
+      - {id: t_item, type: table, at: [0, 19, 12, 10], title: "Largest cost lines on maintenance orders", columns: ["Journal[Order no]", "Journal[Item text]", "Account[Category]"], values: [Maintenance cost]}
+
+  - id: supply
+    name: Supply chain
+    question: Which parts will be late, and does it matter?
+    visuals:
+      - {id: s_year3, type: slicer, at: [0, 0, 4, 4], title: Year, field: "Date[Year]", pick: [2026], sync: Year}
+      - {id: s_site3, type: slicer, at: [0, 4, 4, 5], title: Site, field: "Site[Site]", sync: Site}
+      - {id: l_otd, type: line, at: [4, 0, 14, 9], title: "Same orders, two dates: first promise and rescheduled date", axis: "Date[Month]", values: [On-time delivery, On-time delivery after rescheduling]}
+      - {id: c_open, type: card, at: [18, 0, 6, 3], values: [Open order value]}
+      - {id: c_crit, type: card, at: [18, 3, 6, 3], values: [Critical spares past need-by date]}
+      - {id: c_late, type: card, at: [18, 6, 6, 3], values: [Average days late]}
+      - {id: t_sup, type: table, at: [0, 9, 10, 12], title: "Suppliers", columns: ["Supplier[Supplier]", "Supplier[Country]"], values: [Ordered value, On-time delivery, Average days late], bar: Average days late}
+      - {id: t_risk, type: table, at: [10, 9, 14, 12], title: "Open critical spares and the chance they arrive in time", columns: ["Material[Material]", "Supplier[Supplier]", "Spare risk[PO no]", "Spare risk[Need-by date]", "Spare risk[Chance on time]"], values: []}
+
+  - id: maintenance
+    name: Maintenance
+    question: Are we fixing machines before or after they fail?
+    visuals:
+      - {id: s_year4, type: slicer, at: [0, 0, 4, 4], title: Year, field: "Date[Year]", pick: [2026], sync: Year}
+      - {id: s_site4, type: slicer, at: [0, 4, 4, 5], title: Site, field: "Site[Site]", sync: Site}
+      - {id: l_pm, type: line, at: [4, 0, 20, 9], title: "Preventive orders completed within seven days", axis: "Date[Month]", values: [Preventive maintenance compliance]}
+      - {id: b_down, type: bar, at: [0, 9, 12, 12], title: "Downtime hours by machine", axis: "Equipment[Tag]", values: [Downtime hours], top: 12, labels: true}
+      - {id: a_def, type: column, at: [12, 9, 12, 12], title: "Deferred boe by cause", axis: "Date[Month]", legend: "Deferment[Reason]", values: [Deferred boe], stacking: stacked}
+      - {id: x_cls, type: matrix, at: [0, 21, 24, 8], title: "By equipment class", rows: ["Equipment[Equipment class]"], values: [Breakdown orders, Downtime hours, Mean time to repair]}
+
+  - id: people
+    name: Safety and people
+    question: Is anyone at risk, and are teams stretched?
+    visuals:
+      - {id: s_year5, type: slicer, at: [0, 0, 4, 4], title: Year, field: "Date[Year]", pick: [2026], sync: Year}
+      - {id: s_site5, type: slicer, at: [0, 4, 4, 5], title: Site, field: "Site[Site]", sync: Site}
+      - {id: l_trir, type: line, at: [4, 0, 10, 9], title: "TRIR, last twelve months", axis: "Date[Month]", values: [TRIR last 12 months]}
+      - {id: k_near, type: column, at: [14, 0, 10, 9], title: "Near misses per million hours", axis: "Date[Month]", values: [Near misses per million hours]}
+      - {id: k_ot, type: column, at: [0, 9, 14, 10], title: "Overtime hours by job family", axis: "Date[Month]", legend: "Workforce[Job family]", values: [Overtime hours], stacking: stacked}
+      - {id: x_ppl, type: matrix, at: [14, 9, 10, 10], title: "People at the last month end", rows: ["Workforce[Job family]"], values: [Headcount, Emiratisation rate]}
+
+  - id: trust
+    name: Can I trust it?
+    question: What did the checks find in the last run?
+    visuals:
+      - {id: c_pass, type: card, at: [0, 0, 6, 5], values: [Quality rules passed]}
+      - {id: t_rules, type: table, at: [0, 5, 24, 16], title: "Every rule, its owner and the result", columns: ["Quality rule[Rule id]", "Quality rule[Rule]", "Quality rule[Owner]", "Quality rule[Severity]", "Quality rule[Status]", "Quality rule[Examples]"], values: []}

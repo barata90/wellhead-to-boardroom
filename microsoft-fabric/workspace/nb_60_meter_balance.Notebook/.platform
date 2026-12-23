@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_60_meter_balance",
+    "description": "Least-squares meter balance and drift detection"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "f060d278-aefa-5aae-a708-f280fb23bee7"
+  }
+}

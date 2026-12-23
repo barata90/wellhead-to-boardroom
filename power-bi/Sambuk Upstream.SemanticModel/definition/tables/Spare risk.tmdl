@@ -1,0 +1,62 @@
+/// Open critical spares and the chance that each arrives by its need-by date.
+table 'Spare risk'
+	lineageTag: a9316c85-17aa-d450-b64d-62d5855ab52a
+
+	column 'PO no'
+		dataType: string
+		lineageTag: 6c04f59f-abda-454f-9b38-d363dc26a5c9
+		summarizeBy: none
+		sourceColumn: PO no
+
+	column 'PO item'
+		dataType: string
+		lineageTag: e2866b98-e649-ae6a-2c43-45b5a54c1027
+		summarizeBy: none
+		sourceColumn: PO item
+
+	column 'Supplier id'
+		dataType: string
+		isHidden
+		lineageTag: b53a5376-da4e-a57a-3046-51987b7bc16c
+		summarizeBy: none
+		sourceColumn: Supplier id
+
+	column 'Material id'
+		dataType: string
+		isHidden
+		lineageTag: 5baa4b0a-407a-8db5-f317-b9848bb6bc46
+		summarizeBy: none
+		sourceColumn: Material id
+
+	column 'Site id'
+		dataType: string
+		isHidden
+		lineageTag: c21f9ab7-189b-66a7-0cc2-33905024271f
+		summarizeBy: none
+		sourceColumn: Site id
+
+	column 'Need-by date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 7d840cd5-7dc7-fee5-57c5-a02738f1e488
+		summarizeBy: none
+		sourceColumn: Need-by date
+
+	column 'Chance on time'
+		dataType: double
+		formatString: 0%
+		lineageTag: 981b85f6-85dd-0fa1-d806-ee8d8fa89b7d
+		summarizeBy: none
+		sourceColumn: Chance on time
+
+	partition 'Spare risk' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpoint, Warehouse),
+				    Data = Source{[Schema = "gold", Item = "fact_spare_risk"]}[Data],
+				    Chosen = Table.SelectColumns(Data, {"po_no", "po_item", "supplier_id", "material_id", "site_id", "need_by_date", "chance_on_time"}),
+				    Named = Table.RenameColumns(Chosen, {{"po_no", "PO no"}, {"po_item", "PO item"}, {"supplier_id", "Supplier id"}, {"material_id", "Material id"}, {"site_id", "Site id"}, {"need_by_date", "Need-by date"}, {"chance_on_time", "Chance on time"}})
+				in
+				    Named
+

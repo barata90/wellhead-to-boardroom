@@ -1,0 +1,20 @@
+@Metadata.layer: #CUSTOMER
+@UI.headerInfo: { typeName: 'Critical spare', typeNamePlural: 'Critical spares', title.value: 'MaterialName' }
+@UI.presentationVariant: [{ sortOrder: [{ by: 'DaysUntilNeeded', direction: #ASC }] }]
+annotate view ZC_W2B_CriticalSpareRisk with
+{
+  @UI.lineItem: [{ position: 10, criticality: 'DeliveryCriticality' }]
+  @UI.selectionField: [{ position: 10 }]
+  PurchaseOrder;
+  @UI.lineItem: [{ position: 20 }]
+  Material;
+  @UI.lineItem: [{ position: 30 }]
+  @UI.selectionField: [{ position: 20 }]
+  Supplier;
+  @UI.lineItem: [{ position: 40 }]
+  PromisedDate;
+  @UI.lineItem: [{ position: 50, criticality: 'DeliveryCriticality' }]
+  NeedByDate;
+  @UI.lineItem: [{ position: 60 }]
+  DaysUntilNeeded;
+}

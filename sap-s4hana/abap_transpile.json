@@ -1,0 +1,12 @@
+{
+  "input_folder": ["src", "test/ddic"],
+  "input_filter": ["zcl_w2b_.*", "zi_w2b_.*", ".*\\.tabl\\..*", ".*\\.msag\\..*"],
+  "output_folder": "output",
+  "libs": [{ "url": "https://github.com/open-abap/open-abap-core", "ref": "272251c5b43a8ef0b6d1b02412e2fc65ad4711e4" }],
+  "write_unit_tests": true,
+  "options": {
+    "ignoreSyntaxCheck": false, "addFilenames": true, "addCommonJS": true, "unknownTypes": "runtimeError",
+    "setup": { "filename": "../tools/setup.mjs", "preFunction": "setup" },
+    "populateTables": { "reposrc": false, "wwwparams": false, "seosubco": false, "seosubcodf": false, "seosubcotx": false }
+  }
+}

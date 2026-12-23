@@ -1,0 +1,135 @@
+relationship 2b704d10-d87a-9335-48c4-7b2d63d1ec8e
+	fromColumn: Journal.'Posting date'
+	toColumn: Date.Date
+
+relationship a917cdb6-8094-0cd3-b1ad-3b53f2c10a50
+	fromColumn: Journal.'Site id'
+	toColumn: Site.'Site id'
+
+relationship 2e85858b-e79d-6d9a-de63-db7cbd24213e
+	fromColumn: Journal.'GL account'
+	toColumn: Account.'GL account'
+
+relationship a94f768d-7c5b-3a78-dab2-30ba796a4999
+	fromColumn: Journal.'Cost center id'
+	toColumn: 'Cost center'.'Cost center id'
+
+relationship 2b9656a0-99a9-8870-7de6-b28e6fbf947c
+	fromColumn: Journal.'Supplier id'
+	toColumn: Supplier.'Supplier id'
+
+relationship 399bfa7a-a071-0cf9-64c2-c80f9aca9713
+	fromColumn: Journal.'Material id'
+	toColumn: Material.'Material id'
+
+relationship c366d628-ac6f-0281-33e4-bac4b89e70cb
+	fromColumn: Budget.'Month start'
+	toColumn: Date.Date
+
+relationship 2c2dd847-ffdd-f037-a014-381edc23fb44
+	fromColumn: Budget.'Site id'
+	toColumn: Site.'Site id'
+
+relationship 9b38138d-df3f-ca1c-520a-d8a19e12bee5
+	fromColumn: Budget.'GL account'
+	toColumn: Account.'GL account'
+
+relationship 40f7fa5a-f743-96e5-09fb-80014c675175
+	fromColumn: 'PO line'.'Promised date'
+	toColumn: Date.Date
+
+relationship d01a7b0f-35cc-23b5-fbbc-a94dd8e2eb92
+	isActive: false
+	fromColumn: 'PO line'.'PO date'
+	toColumn: Date.Date
+
+relationship 64c6ffae-4204-1178-befc-4af0a315e6b5
+	isActive: false
+	fromColumn: 'PO line'.'Received date'
+	toColumn: Date.Date
+
+relationship 377933d0-9f3d-4769-d990-25f4e545833a
+	fromColumn: 'PO line'.'Site id'
+	toColumn: Site.'Site id'
+
+relationship 3c4865f8-ba55-9b85-d6fc-6e04cd22e407
+	fromColumn: 'PO line'.'Supplier id'
+	toColumn: Supplier.'Supplier id'
+
+relationship 64f692ab-cc25-4ccc-61d0-a5e68a82486d
+	fromColumn: 'PO line'.'Material id'
+	toColumn: Material.'Material id'
+
+relationship 5051e4db-10ab-4f19-1cc8-893a6df8fa68
+	fromColumn: Production.'Production date'
+	toColumn: Date.Date
+
+relationship e354ca4e-09f8-fead-d44f-0a40729e2f69
+	fromColumn: Production.'Site id'
+	toColumn: Site.'Site id'
+
+relationship e73d8758-9d19-1228-3e68-a195b781f737
+	fromColumn: Deferment.'Deferment date'
+	toColumn: Date.Date
+
+relationship e1b38227-042e-5698-70c0-5e0ed00ddcbe
+	fromColumn: Deferment.'Site id'
+	toColumn: Site.'Site id'
+
+relationship 563b34ea-0080-8509-1ca1-6a5f35f25d2d
+	fromColumn: Deferment.'Equipment id'
+	toColumn: Equipment.'Equipment id'
+
+relationship 43c1cd62-bae7-e3ab-8fea-15460c98496c
+	fromColumn: 'Maintenance order'.'Created date'
+	toColumn: Date.Date
+
+relationship 38b0c814-b4ed-38d3-492c-6ff1c71c2052
+	isActive: false
+	fromColumn: 'Maintenance order'.'Due date'
+	toColumn: Date.Date
+
+relationship 0554b808-1226-3ff5-ed94-c4b043194815
+	fromColumn: 'Maintenance order'.'Site id'
+	toColumn: Site.'Site id'
+
+relationship 7c65c08e-aa33-2d68-25fc-0d79c256a1f1
+	fromColumn: 'Maintenance order'.'Equipment id'
+	toColumn: Equipment.'Equipment id'
+
+relationship bbc4ad6f-ec6d-9198-a33f-e771c7dfac28
+	fromColumn: 'Safety event'.'Event date'
+	toColumn: Date.Date
+
+relationship fe8566ad-af84-b4c8-7321-b16207e211b2
+	fromColumn: 'Safety event'.'Site id'
+	toColumn: Site.'Site id'
+
+relationship a36cd198-815e-1434-5457-f699c083b44b
+	fromColumn: 'Exposure hours'.'Month start'
+	toColumn: Date.Date
+
+relationship 7a168015-5bd2-bdb3-d29e-ff903ad91351
+	fromColumn: 'Exposure hours'.'Site id'
+	toColumn: Site.'Site id'
+
+relationship 3b7d12a1-77e2-74c7-7772-387da4d74653
+	fromColumn: Workforce.'Month start'
+	toColumn: Date.Date
+
+relationship fd21f216-c210-9e89-daaa-59e100b967a9
+	fromColumn: Workforce.'Site id'
+	toColumn: Site.'Site id'
+
+relationship 56a5707e-00f2-b8f4-ab42-addbb272397f
+	fromColumn: 'Spare risk'.'Site id'
+	toColumn: Site.'Site id'
+
+relationship 1eb29e68-98c7-da27-e3b0-6587712e33d3
+	fromColumn: 'Spare risk'.'Supplier id'
+	toColumn: Supplier.'Supplier id'
+
+relationship 96258657-2e4b-24f7-ac36-9acaf5969b94
+	fromColumn: 'Spare risk'.'Material id'
+	toColumn: Material.'Material id'
+

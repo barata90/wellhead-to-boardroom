@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "PaginatedReport",
+    "displayName": "Board pack",
+    "description": "Two printed pages a month. Reads the warehouse, so row-level security applies"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "1e1d9f1f-e8c7-50c6-8ad1-d863f4a2282e"
+  }
+}

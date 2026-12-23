@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "MirroredDatabase",
+    "displayName": "LPG_loading",
+    "description": "Truck loading system, copied by open mirroring: the bay system drops Parquet, Fabric keeps the tables current"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "52b6c129-c2d0-59d1-9182-05bfd0797ab7"
+  }
+}

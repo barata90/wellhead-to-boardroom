@@ -1,0 +1,35 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Date
+ref table Site
+ref table Account
+ref table 'Cost center'
+ref table Supplier
+ref table Material
+ref table Equipment
+ref table Journal
+ref table Budget
+ref table 'PO line'
+ref table Production
+ref table Deferment
+ref table 'Maintenance order'
+ref table 'Safety event'
+ref table 'Exposure hours'
+ref table Workforce
+ref table 'Quality rule'
+ref table 'Spare risk'
+ref table Access
+ref table 'Key measures'
+ref table 'Time view'
+
+ref role Executive
+ref role 'Site manager'
+ref role 'Supply chain'
+ref role 'HR business partner'
+

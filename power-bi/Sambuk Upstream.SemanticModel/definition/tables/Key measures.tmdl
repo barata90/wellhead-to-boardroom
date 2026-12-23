@@ -1,0 +1,267 @@
+/// Every number people see. Defined once in kpi/catalog.yml.
+table 'Key measures'
+	lineageTag: 21a71438-99e0-1fb1-bf27-8aae5e44d019
+
+	/// Sales of gas, condensate, LPG and crude oil, before royalty and tax. The ledger stores revenue as a negative number. The sign is turned here, once, and nowhere else. Owner: Financial controller. Source: ACDOCA, accounts 41000100 to 41000400.
+	measure Revenue = -1 * CALCULATE(SUM('Journal'[Amount USD]), KEEPFILTERS('Account'[Statement] = "Revenue"))
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Finance
+		lineageTag: df7c1bab-f2e0-c8ac-21dc-8ccbc0fae01f
+
+	/// Cash cost of producing at the two sites. Head office, depreciation and royalty are left out. Accounts are mapped to reporting lines in one table owned by finance, not inside the report. Owner: Financial controller. Source: ACDOCA, accounts 65010000 to 65100000.
+	measure 'Lifting cost' = CALCULATE(SUM('Journal'[Amount USD]), KEEPFILTERS('Account'[Statement] = "Lifting cost"))
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Finance
+		lineageTag: 78b81601-835d-6e20-137c-b3fa33e21cc4
+
+	/// Salaries, professional fees, IT and travel at head office. Posted in dirhams and converted by SAP at the peg of 3.6725. Owner: Financial controller. Source: ACDOCA, accounts 66010000 to 66040000.
+	measure 'Head office cost' = CALCULATE(SUM('Journal'[Amount USD]), KEEPFILTERS('Account'[Statement] = "G&A"))
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Finance
+		lineageTag: 25d7493b-4321-7873-513c-e45a73f408c5
+
+	/// Revenue less lifting cost and head office cost. Built from the three measures above, so it can never disagree with them. Owner: Financial controller. Source: ACDOCA.
+	measure 'Operating result' = [Revenue] - [Lifting cost] - [Head office cost]
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Finance
+		lineageTag: 5f844e80-57f1-e4e6-4a0f-8ffcaf886387
+
+	/// Approved monthly budget for the same accounts and sites. Stored on the first day of the month, so a part of a month shows the whole month's budget or none. Owner: Financial controller. Source: Planning file, finance.
+	measure 'Lifting cost budget' = CALCULATE(SUM('Budget'[Budget USD]), KEEPFILTERS('Account'[Statement] = "Lifting cost"))
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Finance
+		lineageTag: d238c0e7-360d-b335-d496-1f2ded80894b
+
+	/// Actual minus budget. Positive means overspent. One sign convention for every cost variance in the report. Owner: Financial controller. Source: ACDOCA and planning file.
+	measure 'Lifting cost over budget' = [Lifting cost] - [Lifting cost budget]
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Finance
+		lineageTag: 90efbe8d-b471-a955-4dcf-65d6e48a2140
+
+	/// Overspend as a share of budget. Blank when there is no budget. Owner: Financial controller. Source: ACDOCA and planning file.
+	measure 'Lifting cost over budget %' = DIVIDE([Lifting cost over budget], [Lifting cost budget])
+		formatString: 0.0%
+		displayFolder: Finance
+		lineageTag: 2655991c-440e-f5b8-0f55-184148a6c71f
+
+	/// Lifting cost divided by barrels of oil equivalent produced in the same period. 6 Mscf of gas counts as one barrel, one tonne of LPG as 7.6. A total divides the two totals; it is not an average of months. Owner: Financial controller. Source: ACDOCA over hydrocarbon allocation.
+	measure 'Lifting cost per boe' = DIVIDE([Lifting cost], [Produced boe])
+		formatString: $#,0.00;-$#,0.00;$#,0.00
+		displayFolder: Finance
+		lineageTag: daa2b95a-0bd4-1f2f-bd4e-e3818f0f4142
+
+	/// Lifting cost per boe minus the month before. Compares with the previous calendar month, whatever period is on the page. Owner: Financial controller. Source: ACDOCA over hydrocarbon allocation.
+	measure 'Unit cost change' =
+			VAR Before = CALCULATE([Lifting cost per boe], DATEADD('Date'[Date], -1, MONTH))
+			RETURN IF(ISBLANK(Before) || ISBLANK([Lifting cost per boe]), BLANK(), [Lifting cost per boe] - Before)
+		formatString: $#,0.00;-$#,0.00;$#,0.00
+		displayFolder: Finance
+		lineageTag: adc113c7-422a-b052-6f6c-8c6a32e9eb3d
+
+	/// The part of the change caused by spending more or less, at this month's volume. Spending part plus volume part equals the whole change, with nothing left over. Owner: Financial controller. Source: ACDOCA over hydrocarbon allocation.
+	measure 'Unit cost change from spending' =
+			VAR CostBefore = CALCULATE([Lifting cost], DATEADD('Date'[Date], -1, MONTH))
+			RETURN IF(ISBLANK(CostBefore), BLANK(), DIVIDE([Lifting cost] - CostBefore, [Produced boe]))
+		formatString: $#,0.00;-$#,0.00;$#,0.00
+		displayFolder: Finance
+		lineageTag: 4f65545f-107f-9dc5-ccdb-eaac1105e65f
+
+	/// The part caused by spreading last month's cost over more or fewer barrels. A shutdown raises unit cost even when nobody spends a dollar more. This measure shows how much. Owner: Financial controller. Source: ACDOCA over hydrocarbon allocation.
+	measure 'Unit cost change from volume' =
+			VAR CostBefore = CALCULATE([Lifting cost], DATEADD('Date'[Date], -1, MONTH))
+			VAR VolumeBefore = CALCULATE([Produced boe], DATEADD('Date'[Date], -1, MONTH))
+			RETURN IF(ISBLANK(CostBefore) || ISBLANK([Produced boe]), BLANK(), DIVIDE(CostBefore, [Produced boe]) - DIVIDE(CostBefore, VolumeBefore))
+		formatString: $#,0.00;-$#,0.00;$#,0.00
+		displayFolder: Finance
+		lineageTag: be1b7da5-05b4-33cf-c371-bfb32d8bb7e8
+
+	/// Revenue from 1 January to the last day in view. The financial year is the calendar year. Owner: Financial controller. Source: ACDOCA.
+	measure 'Revenue year to date' = TOTALYTD([Revenue], 'Date'[Date])
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Finance
+		lineageTag: 939bbedb-a594-f336-d40d-cce523da507c
+
+	/// Gas, condensate, LPG and crude oil in barrels of oil equivalent. Conversion factors live in one table with a validity date. Owner: Hydrocarbon accounting. Source: Hydrocarbon allocation, daily.
+	measure 'Produced boe' = SUM('Production'[Produced boe quantity])
+		formatString: #,0
+		displayFolder: Operations
+		lineageTag: 60d3df72-097d-b692-41d0-2b062b74fdfe
+
+	/// Produced boe divided by the days with a production report. A shut-in day counts as a day. A day not reported yet does not. Owner: Hydrocarbon accounting. Source: Hydrocarbon allocation, daily.
+	measure 'Production per day' = DIVIDE([Produced boe], DISTINCTCOUNT('Production'[Production date]))
+		formatString: #,0
+		displayFolder: Operations
+		lineageTag: 0e284e70-f391-e9d8-b75d-3f6f5b977c74
+
+	/// Production that was possible and did not happen, from the deferment log. The log records gas. Condensate and LPG lost with it are added in proportion. Owner: Hydrocarbon accounting. Source: Deferment log and hydrocarbon allocation.
+	measure 'Deferred boe' = SUM('Deferment'[Deferred boe quantity])
+		formatString: #,0
+		displayFolder: Operations
+		lineageTag: 2459f2d8-90ac-a352-f5fa-f20ebec950cc
+
+	/// Produced boe as a share of what could have been produced. Planned and unplanned losses both count. Owner: Operations manager. Source: Hydrocarbon allocation and deferment log.
+	measure 'Production efficiency' = DIVIDE([Produced boe], [Produced boe] + [Deferred boe])
+		formatString: 0.0%
+		displayFolder: Operations
+		lineageTag: adf6dd8c-4b30-9e4d-e08b-59e51819fd17
+
+	/// Gas burned at the flare, million standard cubic feet. Readings that arrive in thousand scf are converted by a logged steward correction. Owner: HSE data steward. Source: Production report, daily.
+	measure 'Flared gas' = SUM('Production'[Flared gas MMscf])
+		formatString: #,0.0
+		displayFolder: Operations
+		lineageTag: cd51c419-00f2-e52a-1e36-dbe2cb3b8b2a
+
+	/// Standard cubic feet flared for each boe produced. Makes a small and a large site comparable. Owner: HSE data steward. Source: Production report, daily.
+	measure 'Flaring intensity' = DIVIDE([Flared gas] * 1000000, [Produced boe])
+		formatString: #,0.0
+		displayFolder: Operations
+		lineageTag: 507bf901-9748-3708-2559-e718a1dd5674
+
+	/// Share of preventive orders completed no later than seven days after the due date. Counted in the month they were due. Orders still inside the seven days are left out. Owner: Maintenance planning. Source: AUFK, AFIH, AFKO.
+	measure 'Preventive maintenance compliance' =
+			VAR OnTime = CALCULATE(COUNTROWS('Maintenance order'), 'Maintenance order'[Compliance] = "On time", USERELATIONSHIP('Maintenance order'[Due date], 'Date'[Date]))
+			VAR Judged = CALCULATE(COUNTROWS('Maintenance order'), 'Maintenance order'[Compliance] IN {"On time", "Late"}, USERELATIONSHIP('Maintenance order'[Due date], 'Date'[Date]))
+			RETURN DIVIDE(OnTime + 0, Judged)
+		formatString: 0.0%
+		displayFolder: Maintenance
+		lineageTag: 8fb2321b-66fd-526d-daff-37cd17e39710
+
+	/// Corrective orders raised after a failure. Counted in the month the order was created. Owner: Maintenance planning. Source: AUFK, QMEL.
+	measure 'Breakdown orders' = CALCULATE(COUNTROWS('Maintenance order'), KEEPFILTERS('Maintenance order'[Order type] = "Breakdown"))
+		formatString: #,0
+		displayFolder: Maintenance
+		lineageTag: 9bff4450-f8ca-fea0-1035-b30d98f7de9f
+
+	/// Hours a machine stood still, from the malfunction start and end in the notification. Hours belong to the month the breakdown order was created. Owner: Maintenance planning. Source: QMEL, QMIH.
+	measure 'Downtime hours' = CALCULATE(SUM('Maintenance order'[Hours down]), KEEPFILTERS('Maintenance order'[Order type] = "Breakdown"))
+		formatString: #,0
+		displayFolder: Maintenance
+		lineageTag: a31bb4db-21cc-0e1b-1f9a-d388df1de2c3
+
+	/// Downtime hours per breakdown that stopped the machine. Breakdowns without downtime are left out, otherwise small defects hide long repairs. Owner: Maintenance planning. Source: QMEL, QMIH.
+	measure 'Mean time to repair' = DIVIDE([Downtime hours], CALCULATE([Breakdown orders], 'Maintenance order'[Hours down] > 0))
+		formatString: #,0.0
+		displayFolder: Maintenance
+		lineageTag: 672a628b-22c3-3f30-d128-09fee2ea5660
+
+	/// Lifting cost posted to a maintenance order. Taken from the ledger, not from the order's planned cost. Owner: Maintenance planning. Source: ACDOCA with order number.
+	measure 'Maintenance cost' = CALCULATE([Lifting cost], FILTER('Journal', NOT ISBLANK('Journal'[Order no])))
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Maintenance
+		lineageTag: 1fd8be41-e247-348b-d9ce-a73693dae48a
+
+	/// Share of stock order lines that arrived by the first promised date. Measured on the first promise (SLFDT). An open line past its promise counts as late. Owner: Procurement. Source: EKPO, EKET, EKBE.
+	measure 'On-time delivery' =
+			VAR Due = CALCULATE(COUNTROWS('PO line'), 'PO line'[Due] = TRUE(), 'PO line'[Line type] = "Stock")
+			VAR InTime = CALCULATE(COUNTROWS('PO line'), 'PO line'[Due] = TRUE(), 'PO line'[Line type] = "Stock", 'PO line'[Late] = FALSE())
+			RETURN DIVIDE(InTime + 0, Due)
+		formatString: 0.0%
+		displayFolder: Supply chain
+		lineageTag: b3f6a0db-65a9-cf07-3637-b06dabb000b7
+
+	/// The same share measured on the latest agreed date. Shown only next to the first one. Moving the date (EINDT) is how a late line stops looking late. Owner: Procurement. Source: EKPO, EKET, EKBE.
+	measure 'On-time delivery after rescheduling' =
+			VAR Due = CALCULATE(COUNTROWS('PO line'), 'PO line'[Due] = TRUE(), 'PO line'[Line type] = "Stock")
+			VAR InTime = CALCULATE(COUNTROWS('PO line'), 'PO line'[Due] = TRUE(), 'PO line'[Line type] = "Stock", 'PO line'[Late after rescheduling] = FALSE())
+			RETURN DIVIDE(InTime + 0, Due)
+		formatString: 0.0%
+		displayFolder: Supply chain
+		lineageTag: af8548e9-4468-4db1-3fef-21c514c45ce5
+
+	/// Days past the first promise, for late lines only. Lines on time are left out, so early deliveries cannot cancel late ones. Owner: Procurement. Source: EKET, EKBE.
+	measure 'Average days late' = CALCULATE(AVERAGE('PO line'[Days late]), 'PO line'[Late] = TRUE(), 'PO line'[Due] = TRUE(), 'PO line'[Line type] = "Stock")
+		formatString: #,0.0
+		displayFolder: Supply chain
+		lineageTag: dd5df445-4133-49bb-77da-969979c21da5
+
+	/// Value of order lines that have not been delivered in full. Placed in the month of the first promised date. Owner: Procurement. Source: EKPO, EKBE.
+	measure 'Open order value' = CALCULATE(SUM('PO line'[Net value USD]), 'PO line'[Open] = TRUE())
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Supply chain
+		lineageTag: 6e8b58cc-ee61-cafd-44f7-f22990b7b04b
+
+	/// Value of order lines by the date the order was placed. Uses the order date instead of the promised date. Owner: Procurement. Source: EKKO, EKPO.
+	measure 'Ordered value' = CALCULATE(SUM('PO line'[Net value USD]), USERELATIONSHIP('PO line'[PO date], 'Date'[Date]))
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Supply chain
+		lineageTag: 55e20840-7f39-34fc-2e03-38e33e71fa8a
+
+	/// Open order lines for critical spares whose need-by date has passed. The need-by date comes from the reservation of the maintenance order, not from the purchase order. Owner: Maintenance planning. Source: EKPO, RESB, MARC.
+	measure 'Critical spares past need-by date' = CALCULATE(COUNTROWS('PO line'), 'PO line'[Critical] = TRUE(), 'PO line'[Open] = TRUE(), 'PO line'[Misses need-by date] = TRUE())
+		formatString: #,0
+		displayFolder: Supply chain
+		lineageTag: d5f84406-c790-d65b-bf12-a3ddcb2ccd7b
+
+	/// Hours worked by employees and contractors together. Contractors carry most of the exposure and are always included. Owner: HSE data steward. Source: HSE monthly return.
+	measure 'Hours worked' = SUM('Exposure hours'[Hours])
+		formatString: #,0
+		displayFolder: HSE
+		lineageTag: a9fb800f-7112-b349-b8d7-2a6d0ba6b9e8
+
+	/// Medical treatment, restricted work and lost time injuries. First aid cases are counted separately. Owner: HSE data steward. Source: SAP EHS incident log.
+	measure 'Recordable injuries' = CALCULATE(COUNTROWS('Safety event'), 'Safety event'[Recordable] = TRUE())
+		formatString: #,0
+		displayFolder: HSE
+		lineageTag: fdd7ae1f-f89b-fcbb-c3f5-9482125a1f3c
+
+	/// Total recordable injury rate, recordable injuries per million hours worked. Per million hours, as IOGP reports it. OSHA uses 200,000 hours, which gives a number five times smaller. A month without injuries shows 0, not an empty cell. Owner: HSE data steward. Source: SAP EHS incident log and HSE return.
+	measure TRIR = DIVIDE(([Recordable injuries] + 0) * 1000000, [Hours worked])
+		formatString: #,0.00
+		displayFolder: HSE
+		lineageTag: 4596c0a6-c82a-bf58-e9ec-f150a00ad39b
+
+	/// TRIR over the twelve months ending with the last month in view. One injury moves a monthly rate too much to say anything. Twelve months is the shortest window shown to the board. Owner: HSE data steward. Source: SAP EHS incident log and HSE return.
+	measure 'TRIR last 12 months' = CALCULATE([TRIR], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH))
+		formatString: #,0.00
+		displayFolder: HSE
+		lineageTag: 500e925d-6b1e-560a-1f32-125f24217a2f
+
+	/// Near misses reported per million hours worked. More can mean more danger or better reporting, so it has no good or bad color. Owner: HSE data steward. Source: SAP EHS incident log and HSE return.
+	measure 'Near misses per million hours' = DIVIDE((CALCULATE(COUNTROWS('Safety event'), 'Safety event'[Event type] = "Near miss") + 0) * 1000000, [Hours worked])
+		formatString: #,0.0
+		displayFolder: HSE
+		lineageTag: 41423778-65ad-051a-c3b8-024113f7dd25
+
+	/// Employees on the payroll at the end of the last month in view. A quarter shows its last month. Adding three month-ends would count everybody three times. Owner: HR business partner. Source: SuccessFactors, employee file.
+	measure Headcount = CALCULATE(SUM('Workforce'[People]), LASTDATE('Workforce'[Month start]))
+		formatString: #,0
+		displayFolder: People
+		lineageTag: 0fbd86a0-9dea-465f-60d6-5a73b61e7f02
+
+	/// UAE nationals as a share of headcount at month end. Same moment as headcount. The month is fixed first and nationals are picked second, otherwise a team without nationals would fall back to an older month. Owner: HR business partner. Source: SuccessFactors, employee file.
+	measure 'Emiratisation rate' =
+			VAR Nationals = CALCULATE(CALCULATE(SUM('Workforce'[People]), KEEPFILTERS('Workforce'[UAE national] = TRUE())), LASTDATE('Workforce'[Month start]))
+			RETURN DIVIDE(Nationals + 0, [Headcount])
+		formatString: 0.0%
+		displayFolder: People
+		lineageTag: cf8a0be5-e3e0-9057-1f99-5caa65c0d664
+
+	/// Overtime worked by operations, maintenance and logistics staff. Office staff are not paid overtime and are left out. Owner: HR business partner. Source: Time management export.
+	measure 'Overtime hours' = SUM('Workforce'[Overtime worked])
+		formatString: #,0
+		displayFolder: People
+		lineageTag: 5a462fd6-ae06-453f-348b-6a59634ec62b
+
+	/// Monthly base salary per employee at month end. Built on a column hidden by object-level security. Outside HR the measure does not exist. Owner: HR business partner. Source: SuccessFactors, employee file.
+	measure 'Average base salary' = DIVIDE(CALCULATE(SUM('Workforce'[Base salary USD]), LASTDATE('Workforce'[Month start])), [Headcount])
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: People
+		lineageTag: c05aea40-2f1c-160c-4166-e2f5ab01ef70
+
+	/// Share of data quality rules that found nothing wrong in the last run. Shown on every page, so a reader knows how far to trust the numbers above it. Owner: Data platform. Source: Quality gate notebook.
+	measure 'Quality rules passed' = DIVIDE(CALCULATE(COUNTROWS('Quality rule'), 'Quality rule'[Status] = "Pass") + 0, COUNTROWS('Quality rule'))
+		formatString: 0.0%
+		displayFolder: Data quality
+		lineageTag: 6f037267-c8ea-4abc-6f5b-5f5089cbed1e
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: 332a1c5e-37f0-45a1-e261-ee245f9e2750
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition 'Key measures' = m
+		mode: import
+		source = #table(type table [Placeholder = text], {})
+

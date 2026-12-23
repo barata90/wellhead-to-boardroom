@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "7c5531b8a2e4e59ab260",
+  "displayName": "Maintenance",
+  "displayOption": "FitToWidth",
+  "height": 1116,
+  "width": 1440
+}

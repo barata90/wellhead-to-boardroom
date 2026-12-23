@@ -1,0 +1,55 @@
+/// G/L accounts with the reporting line finance agreed.
+table Account
+	lineageTag: e48dc876-dadc-f1f1-aa5b-f449c7308e25
+
+	column 'GL account'
+		dataType: string
+		isKey
+		lineageTag: 46305b32-af39-33a8-46b1-e6e5426fdf01
+		summarizeBy: none
+		sourceColumn: GL account
+
+	column Account
+		dataType: string
+		lineageTag: 44361ae2-a240-ab21-a26b-5a8dbfc82bac
+		summarizeBy: none
+		sourceColumn: Account
+
+	column Category
+		dataType: string
+		lineageTag: f1221608-c76c-6077-3227-059a22765765
+		summarizeBy: none
+		sourceColumn: Category
+
+	column Statement
+		dataType: string
+		lineageTag: b8c4e024-744d-b9d8-40dd-eca461b2423f
+		summarizeBy: none
+		sourceColumn: Statement
+
+	hierarchy 'Statement lines'
+		lineageTag: 102ad19f-19ae-382c-fac9-483bb662ed80
+
+		level Statement
+			lineageTag: 3ad0d38a-331c-4ece-50fa-1de6e70c6730
+			column: Statement
+
+		level Category
+			lineageTag: a54c2b1b-2e4c-70e9-6af8-14718432b204
+			column: Category
+
+		level Account
+			lineageTag: 36e9d6ad-95bc-2aa4-c2e2-e4656f4b528e
+			column: Account
+
+	partition Account = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpoint, Warehouse),
+				    Data = Source{[Schema = "gold", Item = "dim_account"]}[Data],
+				    Chosen = Table.SelectColumns(Data, {"gl_account", "account", "category", "statement"}),
+				    Named = Table.RenameColumns(Chosen, {{"gl_account", "GL account"}, {"account", "Account"}, {"category", "Category"}, {"statement", "Statement"}})
+				in
+				    Named
+

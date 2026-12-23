@@ -1,0 +1,65 @@
+/// Month-end headcount, base pay and overtime by job family. No names.
+table Workforce
+	lineageTag: 7db64796-9c13-a535-3d91-22142d8fc83b
+
+	column 'Month start'
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: 5fa72335-e3d4-8bda-87d9-b1d157d92c32
+		summarizeBy: none
+		sourceColumn: Month start
+
+	column 'Site id'
+		dataType: string
+		isHidden
+		lineageTag: fd54446d-b490-275e-9319-f0dcab9783d2
+		summarizeBy: none
+		sourceColumn: Site id
+
+	column 'Job family'
+		dataType: string
+		lineageTag: e3e5bd60-3043-e926-ef78-b66912c01426
+		summarizeBy: none
+		sourceColumn: Job family
+
+	column 'UAE national'
+		dataType: boolean
+		lineageTag: e5bbfd05-4016-1079-abe2-8ab3113299df
+		summarizeBy: none
+		sourceColumn: UAE national
+
+	column People
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: eae02850-5e6a-8073-08b8-5d34dfbab9df
+		summarizeBy: none
+		sourceColumn: People
+
+	/// Confidential. Removed from every role except HR business partner by object-level security.
+	column 'Base salary USD'
+		dataType: double
+		isHidden
+		lineageTag: 4b25a5d0-f799-4514-4bc6-4d2b483eaa17
+		summarizeBy: none
+		sourceColumn: Base salary USD
+
+	column 'Overtime worked'
+		dataType: double
+		isHidden
+		lineageTag: e806ffc0-5eb5-e158-6fee-343534018a1a
+		summarizeBy: none
+		sourceColumn: Overtime worked
+
+	partition Workforce = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpoint, Warehouse),
+				    Data = Source{[Schema = "gold", Item = "fact_workforce"]}[Data],
+				    Chosen = Table.SelectColumns(Data, {"month_start", "site_id", "job_family", "is_uae_national", "headcount", "base_salary_usd", "overtime_hours"}),
+				    Named = Table.RenameColumns(Chosen, {{"month_start", "Month start"}, {"site_id", "Site id"}, {"job_family", "Job family"}, {"is_uae_national", "UAE national"}, {"headcount", "People"}, {"base_salary_usd", "Base salary USD"}, {"overtime_hours", "Overtime worked"}})
+				in
+				    Named
+

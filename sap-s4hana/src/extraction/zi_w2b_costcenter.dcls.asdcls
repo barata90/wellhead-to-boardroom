@@ -1,0 +1,6 @@
+@EndUserText.label: 'Cost center: controlling area'
+@MappingRole: true
+define role ZI_W2B_CostCenter {
+  grant select on ZI_W2B_CostCenter
+    where ( ControllingArea ) = aspect pfcg_auth( K_CSKS, KOKRS, ACTVT = '03' );
+}

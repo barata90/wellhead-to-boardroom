@@ -1,0 +1,45 @@
+# Reviewed settings of the replication flow RF_W2B_S4_TO_FABRIC in SAP Datasphere (space W2B_INGEST).
+# A flow is created in the Datasphere editor. This file is what was agreed, and tests/test_sap_bdc.py keeps it
+# in step with the CDS views in sap-s4hana/ and with what the bronze notebook reads.
+flow: RF_W2B_S4_TO_FABRIC
+source:
+  connection: S4_PROD               # SAP S/4HANA On-Premise, Cloud Connector, user with S_DHCDCACT, S_DHCDCCDS
+  container: CDS_EXTRACTION         # CDS views enabled for extraction. No ODP over RFC anywhere.
+target:
+  connection: ADLS_W2B              # Azure Data Lake Storage Gen2, the account that Fabric mirrors
+  container: /datasphere/replication
+  # These three are what Fabric mirroring for SAP expects. Any other value and the mirror stays empty.
+  group_delta_by: None
+  file_type: Parquet
+  load_type: Initial and Delta      # views without change data capture are loaded in full every night
+settings:
+  delta_interval_minutes: 60
+  source_threads: 8                 # agreed with Basis: never more than half of the free batch work processes
+  target_threads: 8
+objects:
+  # large and changing: trigger-based change data capture in the CDS view
+  - {view: ZI_W2B_JournalItem, target: journal_item, delta: true, key: [Ledger, CompanyCode, FiscalYear, AccountingDocument, LedgerGLLineItem], filter: "FiscalYear >= '2025'"}
+  - {view: ZI_W2B_PurchaseOrderItem, target: purchase_order_item, delta: true, key: [PurchaseOrder, PurchaseOrderItem]}
+  - {view: ZI_W2B_POScheduleLine, target: po_schedule_line, delta: true, key: [PurchaseOrder, PurchaseOrderItem, ScheduleLine]}
+  - {view: ZI_W2B_POHistory, target: po_history, delta: true, key: [PurchaseOrder, PurchaseOrderItem, AccountAssignmentNumber, PurchasingHistoryDocumentType, PurchasingHistoryDocumentYear, PurchasingHistoryDocument, PurchasingHistoryDocumentItem]}
+  - {view: ZI_W2B_Requirement, target: requirement, delta: true, key: [Reservation, ReservationItem]}
+  - {view: ZI_W2B_MaintenanceOrder, target: maintenance_order, delta: true, key: [MaintenanceOrder]}
+  - {view: ZI_W2B_Malfunction, target: malfunction, delta: true, key: [MaintenanceNotification]}
+  # master data and small tables: full load, a few hundred rows
+  - {view: ZI_W2B_Equipment, target: equipment, delta: false, key: [Equipment]}
+  - {view: ZI_W2B_Material, target: material, delta: false, key: [Material]}
+  - {view: ZI_W2B_MaterialPlant, target: material_plant, delta: false, key: [Material, Plant]}
+  - {view: ZI_W2B_Supplier, target: supplier, delta: false, key: [Supplier]}
+  - {view: ZI_W2B_GLAccount, target: gl_account, delta: false, key: [GLAccount]}
+  - {view: ZI_W2B_CostCenter, target: cost_center, delta: false, key: [CostCenter]}
+  - {view: ZI_W2B_Plant, target: plant, delta: false, key: [Plant]}
+  - {view: ZI_W2B_ExchangeRate, target: exchange_rate, delta: false, key: [ExchangeRateType, SourceCurrency, TargetCurrency, InvertedValidityDate]}
+  - {view: ZI_W2B_ControlTotal, target: control_total, delta: false, key: [ExtractionObject, OrganizationalUnit, FiscalYear, FiscalPeriod]}
+task_chain:
+  name: TC_W2B_NIGHTLY
+  starts: "02:00 Asia/Dubai"
+  steps:
+    - run RF_W2B_S4_TO_FABRIC for the full-load objects
+    - check that ZI_W2B_ControlTotal is newer than the last closed posting date
+    - refresh the persisted view V_PURCHASE_ORDER_COMMITMENT
+    - send a mail to the data platform when any step fails

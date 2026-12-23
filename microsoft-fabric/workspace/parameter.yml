@@ -1,0 +1,50 @@
+# What changes on the way from development to test and production. Read by fabric-cicd.
+# $items.<type>.<name>.<attribute> is looked up in the target workspace while deploying, so no production id is stored here.
+find_replace:
+  - find_value: '\#\s*META\s+"default_lakehouse":\s*"([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})"'
+    is_regex: "true"
+    item_type: Notebook
+    replace_value:
+      test: $items.Lakehouse.W2B_Lakehouse.$id
+      prod: $items.Lakehouse.W2B_Lakehouse.$id
+  - find_value: '\#\s*META\s+"default_lakehouse_workspace_id":\s*"([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})"'
+    is_regex: "true"
+    item_type: Notebook
+    replace_value:
+      test: $workspace.$id
+      prod: $workspace.$id
+  - find_value: 2071b560-791e-5614-81f9-bd65d32bba03
+    item_type: Dataflow
+    replace_value:
+      test: $items.Lakehouse.W2B_Lakehouse.$id
+      prod: $items.Lakehouse.W2B_Lakehouse.$id
+  - find_value: warehouse-endpoint-set-by-parameter-yml
+    item_type: DataPipeline
+    replace_value:
+      test: $items.Warehouse.W2B_Warehouse.$sqlendpoint
+      prod: $items.Warehouse.W2B_Warehouse.$sqlendpoint
+  - find_value: https://stw2bdev.dfs.core.windows.net
+    item_type: Lakehouse
+    replace_value:
+      test: https://stw2btest.dfs.core.windows.net
+      prod: https://stw2bprod.dfs.core.windows.net
+
+key_value_replace:
+  # Connections belong to an environment. Development and test share nothing with production.
+  - find_key: $.properties.activities[?(@.name=="Tell Power Automate it failed")].externalReferences.connection
+    item_type: DataPipeline
+    replace_value:
+      test: 045886c2-4156-5c1b-b68b-7a3c66849376
+      prod: 5e5fe745-58a3-5060-950d-bff03c98ee56
+  - find_key: $.properties.activities[?(@.name=="Tell Power Automate it worked")].externalReferences.connection
+    item_type: DataPipeline
+    replace_value:
+      test: 045886c2-4156-5c1b-b68b-7a3c66849376
+      prod: 5e5fe745-58a3-5060-950d-bff03c98ee56
+  - find_key: $.schedules[?(@.jobType=="Execute")].enabled
+    item_type: DataPipeline
+    replace_value:
+      test: false
+      prod: true
+
+spark_pool: []

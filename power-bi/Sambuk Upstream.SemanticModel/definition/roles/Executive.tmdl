@@ -1,0 +1,8 @@
+/// Board and leadership team. Every site, no individual pay data.
+role Executive
+	modelPermission: read
+
+	tablePermission Workforce
+
+		columnPermission 'Base salary USD' = none
+

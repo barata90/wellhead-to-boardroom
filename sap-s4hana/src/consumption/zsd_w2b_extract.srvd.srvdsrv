@@ -1,0 +1,18 @@
+@EndUserText.label: 'Wellhead to boardroom: extraction API'
+define service ZSD_W2B_EXTRACT {
+  expose ZI_W2B_JournalItem       as JournalItem;
+  expose ZI_W2B_PurchaseOrderItem as PurchaseOrderItem;
+  expose ZI_W2B_POScheduleLine    as POScheduleLine;
+  expose ZI_W2B_POHistory         as POHistory;
+  expose ZI_W2B_Requirement       as Requirement;
+  expose ZI_W2B_MaintenanceOrder  as MaintenanceOrder;
+  expose ZI_W2B_Malfunction       as Malfunction;
+  expose ZI_W2B_Equipment         as Equipment;
+  expose ZI_W2B_Material          as Material;
+  expose ZI_W2B_MaterialPlant     as MaterialPlant;
+  expose ZI_W2B_Supplier          as Supplier;
+  expose ZI_W2B_GLAccount         as GLAccount;
+  expose ZI_W2B_CostCenter        as CostCenter;
+  expose ZI_W2B_Plant             as Plant;
+  expose ZC_W2B_CriticalSpareRisk as CriticalSpareRisk;
+}

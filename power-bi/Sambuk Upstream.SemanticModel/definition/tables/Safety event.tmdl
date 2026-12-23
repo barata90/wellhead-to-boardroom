@@ -1,0 +1,60 @@
+/// Near misses, injuries and spills.
+table 'Safety event'
+	lineageTag: 847d988d-06f8-334d-946e-b90c04edc851
+
+	column 'Incident no'
+		dataType: string
+		lineageTag: 0b540eb5-5ed1-d656-0a6a-60260b8ff8a6
+		summarizeBy: none
+		sourceColumn: Incident no
+
+	column 'Event date'
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: 7a94f633-5d09-4da6-d83c-24d393ef79b9
+		summarizeBy: none
+		sourceColumn: Event date
+
+	column 'Site id'
+		dataType: string
+		isHidden
+		lineageTag: a1f06236-c12f-a835-437d-7bb927d4c62a
+		summarizeBy: none
+		sourceColumn: Site id
+
+	column 'Event type'
+		dataType: string
+		lineageTag: 78bc8981-b706-8fab-5da5-a08ab87dec16
+		summarizeBy: none
+		sourceColumn: Event type
+
+	column Workforce
+		dataType: string
+		lineageTag: a6d2df5d-ce54-fb8c-71a3-820807b96d91
+		summarizeBy: none
+		sourceColumn: Workforce
+
+	column Recordable
+		dataType: boolean
+		lineageTag: 3c483d63-fe4b-320c-b813-8badef71a755
+		summarizeBy: none
+		sourceColumn: Recordable
+
+	column 'Lost time'
+		dataType: boolean
+		lineageTag: 5b836b71-050b-0bb8-da4b-313edeb49209
+		summarizeBy: none
+		sourceColumn: Lost time
+
+	partition 'Safety event' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpoint, Warehouse),
+				    Data = Source{[Schema = "gold", Item = "fact_safety_event"]}[Data],
+				    Chosen = Table.SelectColumns(Data, {"incident_no", "date", "site_id", "event_type", "workforce", "is_recordable", "is_lost_time"}),
+				    Named = Table.RenameColumns(Chosen, {{"incident_no", "Incident no"}, {"date", "Event date"}, {"site_id", "Site id"}, {"event_type", "Event type"}, {"workforce", "Workforce"}, {"is_recordable", "Recordable"}, {"is_lost_time", "Lost time"}})
+				in
+				    Named
+

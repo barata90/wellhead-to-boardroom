@@ -1,0 +1,18 @@
+# generated data: rebuild with `make data` (everything the site needs is committed under site/public)
+/data/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+node_modules/
+bin/
+obj/
+/sap-s4hana/output/
+/sap-s4hana/build/
+/build/
+.next/
+out/
+.vercel
+.env*
+.DS_Store

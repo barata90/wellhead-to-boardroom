@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Sambuk Upstream",
+    "description": "Sambuk Energy, from wellhead to boardroom"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4b9aec61-0e03-5a17-be24-6a523eb71db0"
+  }
+}

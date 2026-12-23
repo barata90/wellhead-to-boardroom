@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Warehouse",
+    "displayName": "W2B_Warehouse",
+    "description": "Relational copy of gold for paginated reports, ad hoc SQL and security by user"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "e4663a87-42f1-5d37-a5df-a0cb66014051"
+  }
+}

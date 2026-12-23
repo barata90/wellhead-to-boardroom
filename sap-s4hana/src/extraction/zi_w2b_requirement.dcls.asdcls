@@ -1,0 +1,6 @@
+@EndUserText.label: 'Requirement: plant'
+@MappingRole: true
+define role ZI_W2B_Requirement {
+  grant select on ZI_W2B_Requirement
+    where ( Plant ) = aspect pfcg_auth( M_MRES_WWA, WERKS, ACTVT = '03' );
+}

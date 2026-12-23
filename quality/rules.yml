@@ -1,0 +1,154 @@
+# Quality rules. One rule = one query that returns the rows breaking it, first column = the key to look up.
+# severity block: the semantic model is not refreshed. severity warn: logged, owner informed, run continues.
+# The SQL runs unchanged in Spark (pipeline), DuckDB (project site) and is short enough to read aloud.
+rules:
+  - id: Q01
+    name: Journal line arrives once
+    severity: block
+    owner: Data platform
+    table: silver.journal
+    why: A batch delivered twice doubles cost for that day.
+    sql: >-
+      SELECT CONCAT(company_code, '/', fiscal_year, '/', document_no, '/', line_no) AS line_key
+      FROM silver.journal GROUP BY company_code, fiscal_year, document_no, line_no HAVING COUNT(*) > 1
+
+  - id: Q02
+    name: Every document balances to zero
+    severity: block
+    owner: Financial controller
+    table: silver.journal
+    why: SAP never posts half a document, so a remainder means lines were lost on the way.
+    sql: >-
+      SELECT CONCAT(company_code, '/', fiscal_year, '/', document_no) AS document
+      FROM silver.journal GROUP BY company_code, fiscal_year, document_no HAVING ABS(SUM(amount_local)) > 0.005
+
+  - id: Q03
+    name: Sign agrees with debit or credit
+    severity: block
+    owner: Financial controller
+    table: silver.journal
+    why: A flipped sign turns a cost into income.
+    sql: >-
+      SELECT CONCAT(company_code, '/', fiscal_year, '/', document_no, '/', line_no) AS line_key FROM silver.journal
+      WHERE (debit_credit = 'S' AND amount_local < 0) OR (debit_credit = 'H' AND amount_local > 0)
+
+  - id: Q04
+    name: Dirham amounts convert at the peg
+    severity: block
+    owner: Financial controller
+    table: silver.journal
+    why: AED booked as USD overstates head office cost 3.67 times.
+    sql: >-
+      SELECT CONCAT(company_code, '/', fiscal_year, '/', document_no, '/', line_no) AS line_key FROM silver.journal
+      WHERE currency_local = 'AED' AND ABS(amount_local - amount_usd * 3.6725) > 0.05
+
+  - id: Q05
+    name: Cost lines carry a known cost center
+    severity: block
+    owner: Financial controller
+    table: silver.journal
+    why: Without it the cost lands in no department.
+    sql: >-
+      SELECT CONCAT(j.company_code, '/', j.document_no) AS document FROM silver.journal j
+      JOIN silver.gl_account a ON a.gl_account = j.gl_account LEFT JOIN silver.cost_center c ON c.cost_center = j.cost_center
+      WHERE a.statement IN ('Lifting cost', 'G&A') AND c.cost_center IS NULL
+
+  - id: Q06
+    name: Nothing is posted after the reporting date
+    severity: block
+    owner: Financial controller
+    table: silver.journal
+    why: Future postings leak into the current month.
+    sql: SELECT document_no FROM silver.journal WHERE posting_date > :as_of OR posting_date IS NULL
+
+  - id: Q07
+    name: Every account has a reporting line
+    severity: block
+    owner: Financial controller
+    table: silver.gl_account
+    why: A new account without a mapping drops out of the cost report.
+    sql: SELECT gl_account FROM silver.gl_account WHERE statement IS NULL
+
+  - id: Q08
+    name: Production is reported every day
+    severity: block
+    owner: Hydrocarbon accounting
+    table: silver.production
+    why: A missing day looks like a fall in production.
+    sql: >-
+      SELECT CONCAT(p.product, ' ', d.month_start) AS product_month FROM gold.dim_date d
+      CROSS JOIN (SELECT DISTINCT product FROM silver.production) p
+      LEFT JOIN silver.production s ON s.prod_date = d.date AND s.product = p.product
+      WHERE d.date <= :as_of AND s.prod_date IS NULL
+
+  - id: Q09
+    name: Flaring is in million scf
+    severity: block
+    owner: HSE data steward
+    table: silver.production
+    why: The field logger sometimes sends thousand scf, 1,000 times too much.
+    sql: SELECT CONCAT(plant, ' ', prod_date) AS site_day FROM silver.production WHERE flared_mmscf > 100
+
+  - id: Q10
+    name: Hours worked are plausible
+    severity: block
+    owner: HSE data steward
+    table: silver.hse_hours
+    why: Hours are the denominator of every injury rate.
+    sql: >-
+      SELECT CONCAT(h.plant, '/', h.workforce, '/', h.month_start) AS site_month FROM silver.hse_hours h
+      JOIN (SELECT plant, workforce, AVG(hours) AS usual FROM silver.hse_hours GROUP BY plant, workforce) u
+        ON u.plant = h.plant AND u.workforce = h.workforce
+      WHERE h.hours > 2 * u.usual OR h.hours < 0.4 * u.usual
+
+  - id: Q11
+    name: Receipts do not precede their order
+    severity: block
+    owner: Procurement
+    table: gold.fact_po_line
+    why: Lead time would be negative.
+    sql: SELECT CONCAT(po_no, '/', po_item) AS po_line FROM gold.fact_po_line WHERE received_date < po_date
+
+  - id: Q12
+    name: Critical spares have a need-by date
+    severity: warn
+    owner: Maintenance planning
+    table: gold.fact_po_line
+    why: Without the date nobody can say whether a delay matters.
+    sql: >-
+      SELECT CONCAT(po_no, '/', po_item) AS po_line FROM gold.fact_po_line
+      WHERE is_open AND is_critical AND line_type = 'Stock' AND need_by_date IS NULL
+
+  - id: Q13
+    name: Truck weights add up
+    severity: warn
+    owner: LPG loading
+    table: silver.truck_ticket
+    why: Net weight is what the customer pays for.
+    sql: SELECT row_key FROM quarantine.rejected WHERE source = 'truck_tickets'
+
+  - id: Q14
+    name: Deferment names real equipment
+    severity: warn
+    owner: Hydrocarbon accounting
+    table: silver.deferment
+    why: Lost production has to land on a machine somebody owns.
+    sql: SELECT row_key FROM quarantine.rejected WHERE source = 'deferment_log'
+
+  - id: Q15
+    name: Meter readings are complete
+    severity: warn
+    owner: Hydrocarbon accounting
+    table: silver.meter_reading
+    why: The mass balance estimates a gap, and the estimate is weaker than a reading.
+    sql: SELECT CONCAT(meter, ' ', read_date) AS reading FROM silver.meter_reading WHERE tonnes IS NULL
+
+  - id: Q16
+    name: The calendar covers every date in use
+    severity: block
+    owner: Data platform
+    table: gold.fact_po_line
+    why: An order promised after the last calendar day drops out of every report by month.
+    sql: >-
+      SELECT CONCAT(l.po_no, '/', l.po_item) AS po_line FROM gold.fact_po_line l
+      LEFT JOIN gold.dim_date d ON d.date = l.promised_date WHERE d.date IS NULL

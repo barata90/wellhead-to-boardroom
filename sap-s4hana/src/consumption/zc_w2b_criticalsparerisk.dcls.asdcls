@@ -1,0 +1,6 @@
+@EndUserText.label: 'Critical spares: inherit from the order item'
+@MappingRole: true
+define role ZC_W2B_CriticalSpareRisk {
+  grant select on ZC_W2B_CriticalSpareRisk
+    where inheriting conditions from entity ZI_W2B_PurchaseOrderItem;
+}

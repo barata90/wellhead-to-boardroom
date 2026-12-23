@@ -1,0 +1,44 @@
+/// Monthly budget by site and account.
+table Budget
+	lineageTag: 28f2ac2f-ddd5-f50e-d06b-ea720ad724a9
+
+	column 'Month start'
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: f7ccd9f9-3ec4-5d0b-20e5-50724750a243
+		summarizeBy: none
+		sourceColumn: Month start
+
+	column 'Site id'
+		dataType: string
+		isHidden
+		lineageTag: 9e0711f4-6838-f968-0885-d83c245de455
+		summarizeBy: none
+		sourceColumn: Site id
+
+	column 'GL account'
+		dataType: string
+		isHidden
+		lineageTag: 11d9a024-1444-628c-ff5b-388524ad609c
+		summarizeBy: none
+		sourceColumn: GL account
+
+	column 'Budget USD'
+		dataType: double
+		isHidden
+		lineageTag: d410c97b-d8e7-22f2-35d0-13c1253ca091
+		summarizeBy: none
+		sourceColumn: Budget USD
+
+	partition Budget = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpoint, Warehouse),
+				    Data = Source{[Schema = "gold", Item = "fact_budget"]}[Data],
+				    Chosen = Table.SelectColumns(Data, {"month_start", "site_id", "gl_account", "budget_usd"}),
+				    Named = Table.RenameColumns(Chosen, {{"month_start", "Month start"}, {"site_id", "Site id"}, {"gl_account", "GL account"}, {"budget_usd", "Budget USD"}})
+				in
+				    Named
+

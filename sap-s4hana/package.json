@@ -1,0 +1,19 @@
+{
+  "name": "w2b-sap",
+  "private": true,
+  "type": "module",
+  "description": "Lint, unit-test and execute the ABAP and CDS outside SAP",
+  "scripts": {
+    "lint": "abaplint abaplint.json",
+    "transpile": "abap_transpile abap_transpile.json",
+    "unit": "node output/index.mjs",
+    "test": "npm run lint && npm run transpile && npm run unit",
+    "extract": "node tools/run_in_node.mjs"
+  },
+  "devDependencies": {
+    "@abaplint/cli": "2.120.153",
+    "@abaplint/database-sqlite": "2.14.35",
+    "@abaplint/runtime": "2.15.6",
+    "@abaplint/transpiler-cli": "2.15.6"
+  }
+}

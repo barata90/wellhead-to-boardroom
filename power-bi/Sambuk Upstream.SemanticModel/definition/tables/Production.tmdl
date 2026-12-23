@@ -1,0 +1,62 @@
+/// Daily production by site and product in its own unit and in boe.
+table Production
+	lineageTag: cf952559-b188-c909-9e3e-d6ff2d28d3da
+
+	column 'Production date'
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: b4328e88-7993-541b-7781-1e2f409922d7
+		summarizeBy: none
+		sourceColumn: Production date
+
+	column 'Site id'
+		dataType: string
+		isHidden
+		lineageTag: 707f9551-c805-cc49-cc92-8951cf51a504
+		summarizeBy: none
+		sourceColumn: Site id
+
+	column Product
+		dataType: string
+		lineageTag: 99987404-1006-4b6b-262c-811dab38eaa7
+		summarizeBy: none
+		sourceColumn: Product
+
+	column Unit
+		dataType: string
+		lineageTag: bb5f9759-6b64-e185-1130-c05f59417f1e
+		summarizeBy: none
+		sourceColumn: Unit
+
+	column Volume
+		dataType: double
+		lineageTag: 1ba1ad20-6359-2733-2a7a-1145f97da6cf
+		summarizeBy: none
+		sourceColumn: Volume
+
+	column 'Produced boe quantity'
+		dataType: double
+		isHidden
+		lineageTag: 3e99fb0e-3be4-e0cd-f685-2f5cf2970d61
+		summarizeBy: none
+		sourceColumn: Produced boe quantity
+
+	column 'Flared gas MMscf'
+		dataType: double
+		isHidden
+		lineageTag: 543e49eb-d3db-3196-bdcc-b91d4b685f07
+		summarizeBy: none
+		sourceColumn: Flared gas MMscf
+
+	partition Production = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpoint, Warehouse),
+				    Data = Source{[Schema = "gold", Item = "fact_production"]}[Data],
+				    Chosen = Table.SelectColumns(Data, {"date", "site_id", "product", "uom", "volume", "produced_boe", "flared_mmscf"}),
+				    Named = Table.RenameColumns(Chosen, {{"date", "Production date"}, {"site_id", "Site id"}, {"product", "Product"}, {"uom", "Unit"}, {"volume", "Volume"}, {"produced_boe", "Produced boe quantity"}, {"flared_mmscf", "Flared gas MMscf"}})
+				in
+				    Named
+

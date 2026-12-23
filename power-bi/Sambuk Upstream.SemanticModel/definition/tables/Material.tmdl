@@ -1,0 +1,47 @@
+/// Material master. A critical spare stops production when it is missing.
+table Material
+	lineageTag: 6279c8d5-a986-c83a-0189-7d4d08b87ef7
+
+	column 'Material id'
+		dataType: string
+		isKey
+		lineageTag: ba0514aa-2d6d-e9e7-47ea-7190120bfaf0
+		summarizeBy: none
+		sourceColumn: Material id
+
+	column Material
+		dataType: string
+		lineageTag: df457c12-13f4-a3a0-55e3-3cd122f573fc
+		summarizeBy: none
+		sourceColumn: Material
+
+	column 'Material group'
+		dataType: string
+		lineageTag: f5fc0c5d-7630-77c8-0b94-2fa964266236
+		summarizeBy: none
+		sourceColumn: Material group
+
+	column 'Critical spare'
+		dataType: boolean
+		lineageTag: 27f065e4-f2c2-70ce-f8cb-847c99de97cd
+		summarizeBy: none
+		sourceColumn: Critical spare
+
+	column 'Planned days'
+		dataType: int64
+		formatString: 0
+		lineageTag: 9da48fd2-4aa7-d45e-a84b-cd86643796f3
+		summarizeBy: none
+		sourceColumn: Planned days
+
+	partition Material = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpoint, Warehouse),
+				    Data = Source{[Schema = "gold", Item = "dim_material"]}[Data],
+				    Chosen = Table.SelectColumns(Data, {"material_id", "material", "material_group", "is_critical", "planned_days"}),
+				    Named = Table.RenameColumns(Chosen, {{"material_id", "Material id"}, {"material", "Material"}, {"material_group", "Material group"}, {"is_critical", "Critical spare"}, {"planned_days", "Planned days"}})
+				in
+				    Named
+

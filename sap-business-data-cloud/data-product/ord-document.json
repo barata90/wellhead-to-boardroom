@@ -1,0 +1,118 @@
+{
+  "$schema": "https://open-resource-discovery.org/spec-v1/interfaces/Document.schema.json",
+  "openResourceDiscovery": "1.18",
+  "description": "Data products of the wellhead-to-boardroom platform (fictional company)",
+  "baseUrl": "https://datasphere.sambuk.example",
+  "describedSystemInstance": {
+    "baseUrl": "https://datasphere.sambuk.example"
+  },
+  "packages": [
+    {
+      "ordId": "sambuk.w2b:package:SupplyChain:v1",
+      "title": "Supply chain data products",
+      "shortDescription": "Orders, promises and what is needed when",
+      "description": "Data products owned by procurement and built on the CDS extraction views of SAP S/4HANA.",
+      "version": "1.0.0",
+      "vendor": "customer:vendor:Customer:"
+    }
+  ],
+  "dataProducts": [
+    {
+      "ordId": "sambuk.w2b:dataProduct:PurchaseOrderCommitment:v1",
+      "title": "Purchase order commitment",
+      "shortDescription": "Every order item with its first promise, its need-by date and its lateness",
+      "description": "Answers one question for supply chain and maintenance: which parts will be late, and does it matter? Lateness is measured against the first date the supplier promised. The need-by date comes from the maintenance reservation. Rows are limited to the plants a reader is authorized for.",
+      "version": "1.0.0",
+      "lastUpdate": "2026-12-01T02:00:00+04:00",
+      "visibility": "internal",
+      "releaseStatus": "beta",
+      "partOfPackage": "sambuk.w2b:package:SupplyChain:v1",
+      "lineOfBusiness": [
+        "Sourcing and Procurement"
+      ],
+      "industry": [
+        "Oil and Gas"
+      ],
+      "type": "derived",
+      "category": "business-object",
+      "responsible": "sambuk.w2b:sc:procurement",
+      "inputPorts": [
+        {
+          "ordId": "sambuk.w2b:integrationDependency:S4Extraction:v1"
+        }
+      ],
+      "outputPorts": [
+        {
+          "ordId": "sambuk.w2b:apiResource:PurchaseOrderCommitment:v1"
+        }
+      ],
+      "links": [
+        {
+          "title": "KPI catalog",
+          "url": "https://github.com/barata90/wellhead-to-boardroom/blob/main/docs/kpi-catalog.md"
+        }
+      ],
+      "tags": [
+        "on-time-delivery",
+        "critical-spares"
+      ]
+    }
+  ],
+  "apiResources": [
+    {
+      "ordId": "sambuk.w2b:apiResource:PurchaseOrderCommitment:v1",
+      "title": "Purchase order commitment share",
+      "shortDescription": "Delta Sharing endpoint of the data product",
+      "description": "One share with the tables PurchaseOrderCommitment and Supplier. Consumers read it in place, without a copy.",
+      "version": "1.0.0",
+      "lastUpdate": "2026-12-01T02:00:00+04:00",
+      "visibility": "internal",
+      "releaseStatus": "beta",
+      "partOfPackage": "sambuk.w2b:package:SupplyChain:v1",
+      "lineOfBusiness": [
+        "Sourcing and Procurement"
+      ],
+      "industry": [
+        "Oil and Gas"
+      ],
+      "apiProtocol": "delta-sharing",
+      "direction": "outbound",
+      "resourceDefinitions": [
+        {
+          "type": "sap-csn-interop-effective-v1",
+          "mediaType": "application/json",
+          "url": "/data-products/purchase-order-commitment.csn.json",
+          "accessStrategies": [
+            {
+              "type": "open"
+            }
+          ]
+        }
+      ],
+      "extensible": {
+        "supported": "no"
+      }
+    }
+  ],
+  "integrationDependencies": [
+    {
+      "ordId": "sambuk.w2b:integrationDependency:S4Extraction:v1",
+      "title": "CDS extraction views of S/4HANA",
+      "shortDescription": "Order items, schedule lines, receipts, reservations and suppliers",
+      "description": "Delivered by the replication flow RF_W2B_S4_TO_FABRIC.",
+      "version": "1.0.0",
+      "lastUpdate": "2026-12-01T02:00:00+04:00",
+      "visibility": "internal",
+      "releaseStatus": "beta",
+      "partOfPackage": "sambuk.w2b:package:SupplyChain:v1",
+      "mandatory": true,
+      "aspects": [
+        {
+          "title": "Purchasing extraction views",
+          "mandatory": true,
+          "description": "ZI_W2B_PurchaseOrderItem, ZI_W2B_POScheduleLine, ZI_W2B_POHistory, ZI_W2B_Requirement, ZI_W2B_Supplier"
+        }
+      ]
+    }
+  ]
+}

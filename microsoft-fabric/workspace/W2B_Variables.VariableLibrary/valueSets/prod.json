@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/variableLibrary/definition/valueSet/1.0.0/schema.json",
+  "name": "prod",
+  "variableOverrides": [
+    {
+      "name": "KeyVaultUrl",
+      "value": "https://kv-w2b-prod.vault.azure.net/"
+    },
+    {
+      "name": "ODataServiceUrl",
+      "value": "https://s4-prod.sambuk.example/sap/opu/odata4/sap/zsb_w2b_extract/srvd_a2x/sap/zsd_w2b_extract/0001/"
+    },
+    {
+      "name": "AlertAddress",
+      "value": "data-platform@sambuk.example"
+    }
+  ]
+}

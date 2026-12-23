@@ -1,0 +1,6 @@
+@EndUserText.label: 'MaintenanceOrder: maintenance plant'
+@MappingRole: true
+define role ZI_W2B_MaintenanceOrder {
+  grant select on ZI_W2B_MaintenanceOrder
+    where ( MaintenancePlant ) = aspect pfcg_auth( I_SWERK, SWERK );
+}

@@ -1,0 +1,35 @@
+-- Generated from kpi/catalog.yml by `python -m w2b.contract`. Change the catalog, not this file.
+CREATE VIEW [rpt].[component_wide] AS
+SELECT month_start, site_id,
+       SUM(CASE WHEN component = 'revenue' THEN value END) AS revenue,
+       SUM(CASE WHEN component = 'lifting_cost' THEN value END) AS lifting_cost,
+       SUM(CASE WHEN component = 'ga_cost' THEN value END) AS ga_cost,
+       SUM(CASE WHEN component = 'lifting_budget' THEN value END) AS lifting_budget,
+       SUM(CASE WHEN component = 'maintenance_cost' THEN value END) AS maintenance_cost,
+       SUM(CASE WHEN component = 'produced_boe' THEN value END) AS produced_boe,
+       SUM(CASE WHEN component = 'deferred_boe' THEN value END) AS deferred_boe,
+       SUM(CASE WHEN component = 'flared_mmscf' THEN value END) AS flared_mmscf,
+       SUM(CASE WHEN component = 'pm_due' THEN value END) AS pm_due,
+       SUM(CASE WHEN component = 'pm_on_time' THEN value END) AS pm_on_time,
+       SUM(CASE WHEN component = 'breakdowns' THEN value END) AS breakdowns,
+       SUM(CASE WHEN component = 'breakdowns_down' THEN value END) AS breakdowns_down,
+       SUM(CASE WHEN component = 'downtime_hours' THEN value END) AS downtime_hours,
+       SUM(CASE WHEN component = 'po_due' THEN value END) AS po_due,
+       SUM(CASE WHEN component = 'po_on_time' THEN value END) AS po_on_time,
+       SUM(CASE WHEN component = 'po_on_time_moved' THEN value END) AS po_on_time_moved,
+       SUM(CASE WHEN component = 'po_late' THEN value END) AS po_late,
+       SUM(CASE WHEN component = 'days_late' THEN value END) AS days_late,
+       SUM(CASE WHEN component = 'open_po_value' THEN value END) AS open_po_value,
+       SUM(CASE WHEN component = 'ordered_value' THEN value END) AS ordered_value,
+       SUM(CASE WHEN component = 'critical_missing' THEN value END) AS critical_missing,
+       SUM(CASE WHEN component = 'exposure_hours' THEN value END) AS exposure_hours,
+       SUM(CASE WHEN component = 'recordables' THEN value END) AS recordables,
+       SUM(CASE WHEN component = 'lost_time' THEN value END) AS lost_time,
+       SUM(CASE WHEN component = 'near_misses' THEN value END) AS near_misses,
+       SUM(CASE WHEN component = 'headcount' THEN value END) AS headcount,
+       SUM(CASE WHEN component = 'uae_nationals' THEN value END) AS uae_nationals,
+       SUM(CASE WHEN component = 'overtime_hours' THEN value END) AS overtime_hours,
+       SUM(CASE WHEN component = 'base_salary' THEN value END) AS base_salary
+FROM rpt.component_month_site
+GROUP BY month_start, site_id;
+GO
