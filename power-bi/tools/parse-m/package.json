@@ -1,0 +1,7 @@
+{
+  "name": "w2b-parse-m",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node index.mjs" },
+  "dependencies": { "@microsoft/powerquery-parser": "6.1.0" }
+}

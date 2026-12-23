@@ -35,6 +35,7 @@ It is a work sample for a data analyst role on SAP S/4HANA, SAP Datasphere, Micr
 | ABAP and CDS | abaplint, and ABAP Unit on an open-source runtime | 108 files without a finding, 16 tests pass |
 | Warehouse | compiled for Fabric, executed on SQL Server 2022 | no warning; 28 keys hold |
 | Semantic model | loaded with Microsoft's Tabular Object Model | no error |
+| Power Query | parsed with Microsoft's own parser | 25 scripts, no error |
 | Datasphere view | compared with the Fabric model | the same 9,317 order lines |
 | Flows | packed with Microsoft's CLI, run in a simulator | 19 tests pass |
 | Delivery forecast | 631 past forecasts, each with only what was known that day | right in 77% of cases, 63% of late orders caught |

@@ -62,6 +62,9 @@ stages:
             inputs: {version: 8.x}
           - script: dotnet run --project power-bi/tools/ModelBuilder -- check
             displayName: Read the semantic model back with Microsoft's own library
+          - bash: npm ci && npm test
+            workingDirectory: power-bi/tools/parse-m
+            displayName: Parse every Power Query script
           - script: dotnet build microsoft-fabric/workspace/W2B_Warehouse.Warehouse/W2B_Warehouse.sqlproj --output $(Build.ArtifactStagingDirectory)/warehouse
             displayName: Compile the warehouse for Fabric
           - script: |

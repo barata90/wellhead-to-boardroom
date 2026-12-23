@@ -61,6 +61,9 @@ jobs:
         run: dotnet run --project power-bi/tools/ModelBuilder -- check
       - name: Rebuild the model from the catalog and compare
         run: dotnet run --project power-bi/tools/ModelBuilder -- build && git diff --exit-code -- power-bi
+      - name: Parse every Power Query script with Microsoft's parser
+        run: npm ci && npm test
+        working-directory: power-bi/tools/parse-m
       - name: Compile the warehouse with the Fabric schema provider
         run: dotnet build microsoft-fabric/workspace/W2B_Warehouse.Warehouse/W2B_Warehouse.sqlproj
       - name: Pack the Power Automate solution

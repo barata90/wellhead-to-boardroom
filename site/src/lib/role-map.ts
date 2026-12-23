@@ -106,7 +106,7 @@ export const ROLE_MAP: Array<{ area: string; rows: Requirement[] }> = [
         asks: 'Semantic models, DAX, Power Query',
         here: '39 measures with a definition, an owner and a rule each, a calculation group for time, and incremental refresh on the ledger.',
         level: 'Executed',
-        how: 'The DAX ran in NusaBI and gave the same 2,986 results as independent SQL. The model loads in Microsoft\'s Tabular Object Model without an error.',
+        how: 'The DAX ran in NusaBI and gave the same 2,986 results as independent SQL. The model loads in Microsoft\'s Tabular Object Model, and its Power Query passes Microsoft\'s parser.',
         look: [
           ['Model in TMDL', 'power-bi/Sambuk Upstream.SemanticModel/'],
           ['KPI catalog', 'docs/kpi-catalog.md'],
