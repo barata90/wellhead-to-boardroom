@@ -213,7 +213,8 @@ export function OnTimeChart({ first, last }: { first: Array<[string, number]>; l
   const H = 260;
   return (
     <ChartWindow
-      title="Orders delivered on time, one set of orders, two definitions"
+      title="Orders delivered on time, two definitions"
+      note="The data begins with orders placed in January 2025, so the first three months hold only the quick ones"
       legend={[
         ["Against the supplier's first promise", S1, 'line'],
         ['Against the last promise', S2, 'line'],

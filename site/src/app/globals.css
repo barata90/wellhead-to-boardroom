@@ -1322,9 +1322,10 @@ pre {
   font-stretch: 87%;
   line-height: 1.6;
   color: var(--typed);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 pre.refused {
-  white-space: pre-wrap;
   color: var(--serial);
 }
 
