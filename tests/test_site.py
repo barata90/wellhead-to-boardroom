@@ -1,5 +1,6 @@
 """The browser lab: the same rules and faults as the pipeline, on the month of data that the site ships."""
 import json
+import re
 
 import duckdb
 import pyarrow.parquet as pq
@@ -40,6 +41,21 @@ def test_a_change_that_no_rule_sees_is_caught_by_the_control_total(lab):
     """The example that the page offers: every amount of one day 5 % higher. All sums still balance."""
     lab.execute("UPDATE silver.journal SET amount_local = amount_local * 1.05, amount_usd = amount_usd * 1.05 WHERE posting_date = '2026-11-12'")
     assert broken(lab) == ["SAP"]
+
+
+def test_every_link_into_the_repository_leads_somewhere():
+    source = "\n".join(p.read_text() for p in (ROOT / "site" / "src").rglob("*.ts*"))
+    paths = set(re.findall(r"inRepo\('([^']+)'\)", source)) | set(re.findall(r"path: '([^']+)'", source))
+    paths |= {path for path in re.findall(r"\['[^']+', '([^']+)'\]", (ROOT / "site" / "src" / "lib" / "role-map.ts").read_text())}
+    assert len(paths) > 30
+    wrong = [p for p in sorted(paths) if not ((ROOT / p).is_dir() if p.endswith("/") else (ROOT / p).is_file())]
+    assert not wrong, wrong
+
+
+def test_links_between_documents():
+    for page in [ROOT / "README.md", *(ROOT / "docs").rglob("*.md"), ROOT / "evidence" / "README.md"]:
+        for target in re.findall(r"\]\((?!https?:|#)([^)#]+)", page.read_text()):
+            assert (page.parent / target).exists(), f"{page.name}: {target}"
 
 
 def test_pay_never_reaches_the_public_site():

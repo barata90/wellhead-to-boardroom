@@ -42,6 +42,7 @@ export function at(name: string, month: string, site?: string): number {
 }
 
 export const REPO = 'https://github.com/barata90/wellhead-to-boardroom';
-export const inRepo = (path: string) => `${REPO}/${path.includes('.') && !path.endsWith('/') ? 'blob' : 'tree'}/main/${path.split('/').map(encodeURIComponent).join('/')}`;
+/** A folder is written with a slash at the end. tests/test_site.py checks that every path exists. */
+export const inRepo = (path: string) => `${REPO}/${path.endsWith('/') ? 'tree' : 'blob'}/main/${path.replace(/\/$/, '').split('/').map(encodeURIComponent).join('/')}`;
 export const LINKEDIN = 'https://www.linkedin.com/in/barata-a-81b051b6/';
 export const GITHUB = 'https://github.com/barata90';
