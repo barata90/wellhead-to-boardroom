@@ -1,1 +1,0 @@
-import{Br as e,Wr as t,i as n,s as r}from"./EChart-BV2TxpF5.js";function i(i,a,o){a=t(a)&&{coordDimensions:a}||e({encodeDefine:i.getEncode()},a);var s=i.getSource(),c=r(s,a).dimensions,l=new n(c,i);return l.initData(s,o),l}export{i as t};

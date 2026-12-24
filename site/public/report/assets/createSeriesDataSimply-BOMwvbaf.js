@@ -1,0 +1,1 @@
+import{Gr as e,Vr as t,c as n,d as r}from"./EChart-BQGmIJce.js";function i(i,a,o){a=e(a)&&{coordDimensions:a}||t({encodeDefine:i.getEncode()},a);var s=i.getSource(),c=r(s,a).dimensions,l=new n(c,i);return l.initData(s,o),l}export{i as t};

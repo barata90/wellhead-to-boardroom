@@ -22,6 +22,7 @@ FORMATS = {  # name: (Power BI format string, NusaBI format)
     "usd": ("$#,0;-$#,0;$#,0", {"kind": "currency", "currency": "USD", "compact": True}),
     "usd2": ("$#,0.00;-$#,0.00;$#,0.00", {"kind": "currency", "currency": "USD", "decimals": 2}),
     "percent": ("0.0%", {"kind": "percent", "decimals": 1}),
+    "percent0": ("0%", {"kind": "percent", "decimals": 0}),
     "number": ("#,0", {"kind": "number", "decimals": 0}),
     "number1": ("#,0.0", {"kind": "number", "decimals": 1}),
     "number2": ("#,0.00", {"kind": "number", "decimals": 2}),
@@ -37,6 +38,7 @@ class Column:
     hidden: bool = False
     confidential: bool = False
     sort: str | None = None
+    format: str | None = None
 
 
 @dataclass
@@ -74,8 +76,8 @@ def load() -> Contract:
     for name, t in model["tables"].items():
         columns = {}
         for label, (source, kind, *options) in t["columns"].items():
-            sort = next((o.split("=", 1)[1] for o in options if o.startswith("sort=")), None)
-            columns[label] = Column(label, source, kind, "key" in options, "hidden" in options, "confidential" in options, sort)
+            named = dict(o.split("=", 1) for o in options if "=" in o)
+            columns[label] = Column(label, source, kind, "key" in options, "hidden" in options, "confidential" in options, named.get("sort"), named.get("format"))
         tables[name] = Table(name, t["source"], t["about"], columns, t.get("hierarchies", {}), t.get("date_column"))
     links = []
     for text in model["relationships"]:
@@ -212,11 +214,17 @@ def _unsum(sep: str, rows: list[str]) -> str:
 
 # ---- files -------------------------------------------------------------------------------------------------
 
+def as_column(col: Column) -> dict:
+    out = vars(col).copy()
+    code = out.pop("format")
+    return out | ({"format": FORMATS[code][0]} if code else {})
+
+
 def as_json(c: Contract) -> str:
     """The contract in one JSON file, read by the C# model builder and by the site."""
     return json.dumps({
         "tables": [{"name": t.name, "source": t.source, "about": t.about, "dateColumn": t.date_column, "hierarchies": t.hierarchies,
-                    "columns": [vars(col) for col in t.columns.values()]} for t in c.tables.values()],
+                    "columns": [as_column(col) for col in t.columns.values()]} for t in c.tables.values()],
         "relationships": [vars(link) for link in c.links],
         "roles": [{"name": n, **r} for n, r in c.roles.items()],
         "kpis": [{**{k: v for k, v in kpi.items()}, "formatString": FORMATS[kpi["format"]][0], "sql": kpi_expression(kpi, c)} for kpi in c.kpis],

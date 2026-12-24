@@ -56,13 +56,13 @@ def well(names: list[str]) -> dict:
 
 def is_in(name: str, values: list) -> dict:
     table, col = split(name)
-    literals = [[{"Literal": {"Value": f"{v}L" if isinstance(v, int) else f"'{v}'"}}] for v in values]
+    literals = [[lit(v)["expr"]] for v in values]
     return {"Version": 2, "From": [{"Name": "t", "Entity": table, "Type": 0}],
             "Where": [{"Condition": {"In": {"Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": col}}], "Values": literals}}}]}
 
 
-def sort_by(name: str, direction: str) -> dict:
-    return {"sort": [{"field": field(name)[0], "direction": direction}], "isDefaultSort": True}
+def sort_by(name: str, direction: str, default: bool = True) -> dict:
+    return {"sort": [{"field": field(name)[0], "direction": direction}], "isDefaultSort": default}
 
 
 def visual(page: str, v: dict, order: int) -> dict:
@@ -112,6 +112,8 @@ def visual(page: str, v: dict, order: int) -> dict:
     elif kind == "table":
         state["Values"] = well(v["columns"] + v.get("values", []))
         objects["total"] = [{"properties": {"totals": lit(bool(v.get("values")))}}]
+    if "sort" in v:
+        query["sortDefinition"] = sort_by(v["sort"][0], {"asc": "Ascending", "desc": "Descending"}[v["sort"][1]], default=False)
     if "heat" in v:
         rule = {"linearGradient3": {"min": {"color": {"Literal": {"Value": f"'{PALETTE[0]}'"}}}, "mid": {"color": {"Literal": {"Value": "'#FFFFFF'"}}, "value": {"Literal": {"Value": "0D"}}},
                                     "max": {"color": {"Literal": {"Value": f"'{PALETTE[1]}'"}}}, "nullColoringStrategy": {"strategy": {"Literal": {"Value": "'noColor'"}}}}}

@@ -5,7 +5,7 @@
     "x": 4.0,
     "y": 392.0,
     "z": 7000,
-    "width": 592.0,
+    "width": 652.0,
     "height": 424,
     "tabOrder": 7000
   },
@@ -88,6 +88,24 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Key measures"
+                  }
+                },
+                "Property": "Average days late"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "objects": {

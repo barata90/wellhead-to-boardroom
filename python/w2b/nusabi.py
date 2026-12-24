@@ -71,6 +71,10 @@ def visual(v: dict) -> dict:
     elif kind == "table":
         f["columns"] = [column(c) for c in v["columns"]]
         o["totals"] = bool(v.get("values"))
+    if "sort" in v:
+        name, direction = v["sort"]
+        by_column = name.endswith("]")
+        o["tableSort"] = {"kind": "key" if by_column else "measure", "index": (v.get("columns") or v["rows"] if by_column else v["values"]).index(name), "dir": direction}
     if "only" in v:
         out["filters"] = [{"id": f"{v['id']}_f{i}", "field": {"tableId": slug(split(ref)[0]), "column": split(ref)[1]},
                            "filter": {"kind": "basic", "mode": "include", "values": values}, "locked": True} for i, (ref, values) in enumerate(v["only"].items())]
@@ -102,6 +106,9 @@ def report(c) -> str:
         sort = {col.name: col.sort for col in t.columns.values() if col.sort}
         if sort:
             table["sortBy"] = sort
+        formats = {col.name: FORMATS[col.format][1] for col in t.columns.values() if col.format}
+        if formats:
+            table["formats"] = formats
         if t.date_column:
             table["dateTable"] = {"column": t.date_column}
         tables.append(table)

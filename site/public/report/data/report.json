@@ -912,7 +912,13 @@
      "Supplier id",
      "Material id",
      "Site id"
-    ]
+    ],
+    "formats": {
+     "Chance on time": {
+      "kind": "percent",
+      "decimals": 0
+     }
+    }
    }
   ],
   "relationships": [
@@ -1317,13 +1323,13 @@
     "id": "m_revenue_year_to_date",
     "name": "Revenue year to date",
     "tableId": "journal",
-    "expression": "TOTALYTD([Revenue], 'Date'[Date])",
+    "expression": "CALCULATE(TOTALYTD([Revenue], 'Date'[Date]), 'Date'[Closed month] = TRUE())",
     "format": {
      "kind": "currency",
      "currency": "USD",
      "compact": true
     },
-    "description": "Revenue from 1 January to the last day in view. The financial year is the calendar year."
+    "description": "Revenue from 1 January to the end of the last closed month in view. The financial year is the calendar year. Closed months only, so a line on a chart stops where the ledger stops."
    },
    {
     "id": "m_produced_boe",
@@ -1552,12 +1558,12 @@
     "id": "m_trir_last_12_months",
     "name": "TRIR last 12 months",
     "tableId": "safety_event",
-    "expression": "CALCULATE([TRIR], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH))",
+    "expression": "CALCULATE(\n    VAR Twelve = DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH)\n    VAR Months = CALCULATE(DISTINCTCOUNT('Exposure hours'[Month start]), Twelve)\n    RETURN IF(Months = 12, CALCULATE([TRIR], Twelve)),\n    'Date'[Closed month] = TRUE()\n)",
     "format": {
      "kind": "number",
      "decimals": 2
     },
-    "description": "TRIR over the twelve months ending with the last month in view. One injury moves a monthly rate too much to say anything. Twelve months is the shortest window shown to the board."
+    "description": "TRIR over the twelve months ending with the last closed month in view. One injury moves a monthly rate too much to say anything. Twelve months is the shortest window shown to the board, so the measure stays blank until twelve months of hours are in."
    },
    {
     "id": "m_near_misses_per_million_hours",
@@ -1654,7 +1660,24 @@
        "values": [
         "2026-03"
        ]
-      }
+      },
+      "filters": [
+       {
+        "id": "s_month_f0",
+        "field": {
+         "tableId": "date",
+         "column": "Closed month"
+        },
+        "filter": {
+         "kind": "basic",
+         "mode": "include",
+         "values": [
+          true
+         ]
+        },
+        "locked": true
+       }
+      ]
      },
      {
       "id": "s_site",
@@ -1862,7 +1885,7 @@
        "dataLabels": true,
        "showTotal": true
       },
-      "title": "Where lifting cost went over budget",
+      "title": "Where lifting cost went over budget, USD",
       "filters": [
        {
         "id": "w_over_f0",
@@ -2001,7 +2024,24 @@
        "values": [
         2026
        ]
-      }
+      },
+      "filters": [
+       {
+        "id": "s_year_f0",
+        "field": {
+         "tableId": "date",
+         "column": "Closed month"
+        },
+        "filter": {
+         "kind": "basic",
+         "mode": "include",
+         "values": [
+          true
+         ]
+        },
+        "locked": true
+       }
+      ]
      },
      {
       "id": "s_site2",
@@ -2102,7 +2142,7 @@
        "x": 12,
        "y": 9,
        "w": 12,
-       "h": 14
+       "h": 10
       },
       "fields": {
        "values": [
@@ -2188,7 +2228,7 @@
       "layout": {
        "x": 0,
        "y": 19,
-       "w": 12,
+       "w": 24,
        "h": 10
       },
       "fields": {
@@ -2217,7 +2257,12 @@
        ]
       },
       "options": {
-       "totals": true
+       "totals": true,
+       "tableSort": {
+        "kind": "measure",
+        "index": 0,
+        "dir": "desc"
+       }
       },
       "title": "Largest cost lines on maintenance orders"
      }
@@ -2255,7 +2300,24 @@
        "values": [
         2026
        ]
-      }
+      },
+      "filters": [
+       {
+        "id": "s_year3_f0",
+        "field": {
+         "tableId": "date",
+         "column": "Closed month"
+        },
+        "filter": {
+         "kind": "basic",
+         "mode": "include",
+         "values": [
+          true
+         ]
+        },
+        "locked": true
+       }
+      ]
      },
      {
       "id": "s_site3",
@@ -2379,7 +2441,7 @@
       "layout": {
        "x": 0,
        "y": 9,
-       "w": 10,
+       "w": 11,
        "h": 12
       },
       "fields": {
@@ -2411,7 +2473,12 @@
        ]
       },
       "options": {
-       "totals": true
+       "totals": true,
+       "tableSort": {
+        "kind": "measure",
+        "index": 2,
+        "dir": "desc"
+       }
       },
       "title": "Suppliers",
       "conditionalFormats": [
@@ -2445,9 +2512,9 @@
       "id": "t_risk",
       "type": "table",
       "layout": {
-       "x": 10,
+       "x": 11,
        "y": 9,
-       "w": 14,
+       "w": 13,
        "h": 12
       },
       "fields": {
@@ -2480,7 +2547,12 @@
        ]
       },
       "options": {
-       "totals": false
+       "totals": false,
+       "tableSort": {
+        "kind": "key",
+        "index": 4,
+        "dir": "asc"
+       }
       },
       "title": "Open critical spares and the chance they arrive in time"
      }
@@ -2518,7 +2590,24 @@
        "values": [
         2026
        ]
-      }
+      },
+      "filters": [
+       {
+        "id": "s_year4_f0",
+        "field": {
+         "tableId": "date",
+         "column": "Closed month"
+        },
+        "filter": {
+         "kind": "basic",
+         "mode": "include",
+         "values": [
+          true
+         ]
+        },
+        "locked": true
+       }
+      ]
      },
      {
       "id": "s_site4",
@@ -2654,7 +2743,7 @@
        "x": 0,
        "y": 21,
        "w": 24,
-       "h": 8
+       "h": 11
       },
       "fields": {
        "values": [
@@ -2680,7 +2769,12 @@
        ]
       },
       "options": {
-       "totals": true
+       "totals": true,
+       "tableSort": {
+        "kind": "measure",
+        "index": 1,
+        "dir": "desc"
+       }
       },
       "title": "By equipment class"
      }
@@ -2718,7 +2812,24 @@
        "values": [
         2026
        ]
-      }
+      },
+      "filters": [
+       {
+        "id": "s_year5_f0",
+        "field": {
+         "tableId": "date",
+         "column": "Closed month"
+        },
+        "filter": {
+         "kind": "basic",
+         "mode": "include",
+         "values": [
+          true
+         ]
+        },
+        "locked": true
+       }
+      ]
      },
      {
       "id": "s_site5",
@@ -2891,8 +3002,8 @@
       "layout": {
        "x": 0,
        "y": 0,
-       "w": 6,
-       "h": 5
+       "w": 5,
+       "h": 4
       },
       "fields": {
        "values": [
@@ -2908,10 +3019,10 @@
       "id": "t_rules",
       "type": "table",
       "layout": {
-       "x": 0,
-       "y": 5,
-       "w": 24,
-       "h": 16
+       "x": 5,
+       "y": 0,
+       "w": 19,
+       "h": 17
       },
       "fields": {
        "columns": [
@@ -2948,7 +3059,12 @@
        ]
       },
       "options": {
-       "totals": false
+       "totals": false,
+       "tableSort": {
+        "kind": "key",
+        "index": 4,
+        "dir": "desc"
+       }
       },
       "title": "Every rule, its owner and the result"
      }

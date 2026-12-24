@@ -6,7 +6,7 @@
     "y": 824.0,
     "z": 6000,
     "width": 1432.0,
-    "height": 280,
+    "height": 388,
     "tabOrder": 6000
   },
   "visual": {
@@ -78,6 +78,24 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Key measures"
+                  }
+                },
+                "Property": "Downtime hours"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "objects": {},

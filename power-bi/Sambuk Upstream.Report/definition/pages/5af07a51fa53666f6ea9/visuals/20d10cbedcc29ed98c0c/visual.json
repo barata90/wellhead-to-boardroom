@@ -228,7 +228,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Where lifting cost went over budget'"
+                  "Value": "'Where lifting cost went over budget, USD'"
                 }
               }
             },
@@ -321,7 +321,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Where lifting cost went over budget'"
+                  "Value": "'Where lifting cost went over budget, USD'"
                 }
               }
             }

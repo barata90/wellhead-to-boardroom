@@ -2,10 +2,10 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
   "name": "18f85b328a251df612cb",
   "position": {
-    "x": 604.0,
+    "x": 664.0,
     "y": 392.0,
     "z": 8000,
-    "width": 832.0,
+    "width": 772.0,
     "height": 424,
     "tabOrder": 8000
   },
@@ -88,6 +88,24 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Spare risk"
+                  }
+                },
+                "Property": "Chance on time"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "objects": {

@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
   "name": "918c6fc45ac85d1584b6",
   "position": {
-    "x": 4.0,
-    "y": 248.0,
+    "x": 304.0,
+    "y": 68.0,
     "z": 2000,
-    "width": 1432.0,
-    "height": 568,
+    "width": 1132.0,
+    "height": 604,
     "tabOrder": 2000
   },
   "visual": {
@@ -102,6 +102,24 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Quality rule"
+                  }
+                },
+                "Property": "Status"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "objects": {

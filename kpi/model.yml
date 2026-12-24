@@ -3,7 +3,7 @@
 # model, the T-SQL reporting views and docs/kpi-catalog.md. Nobody types a measure twice.
 #
 # column: [gold column, type, options]   types: text, date, int, decimal, bool
-# options: key, hidden, sort=<column>, confidential (object-level security)
+# options: key, hidden, sort=<column>, format=<name from contract.py>, confidential (object-level security)
 
 tables:
   Date:
@@ -223,7 +223,7 @@ tables:
       Material id: [material_id, text, hidden]
       Site id: [site_id, text, hidden]
       Need-by date: [need_by_date, date]
-      Chance on time: [chance_on_time, decimal]
+      Chance on time: [chance_on_time, decimal, format=percent0]
 
 # many side -> one side. Filters flow one way only.
 relationships:
