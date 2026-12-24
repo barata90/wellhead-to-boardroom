@@ -95,6 +95,7 @@ STANDARD = {
     "T001W": ("Plants/Branches", M | {"WERKS": C(4)}, {"NAME1": C(30), "LAND1": C(3), "BWKEY": C(4)}),
     "TCURR": ("Exchange Rates", M | {"KURST": C(4), "FCURR": "CUKY", "TCURR": "CUKY", "GDATU": C(8)}, {"UKURS": "DEC:9:5"}),
     "EQUI": ("Equipment master data", M | {"EQUNR": C(18)}, {"EQTYP": C(1), "EQART": C(10), "INVNR": C(25)}),
+    "T370K_T": ("Language-Dependent Texts for Object Type", M | {"SPRAS": "LANG", "EQART": C(10)}, {"EARTX": C(20)}),
     "EQKT": ("Equipment Short Texts", M | {"EQUNR": C(18), "SPRAS": "LANG"}, {"EQKTX": C(40)}),
     "EQUZ": ("Equipment time segment", M | {"EQUNR": C(18), "DATBI": "DATS", "EQLFN": N(3)}, {"ILOAN": C(12)}),
     "ILOA": ("PM Object Location and Account Assignment", M | {"ILOAN": C(12)}, {"TPLNR": C(30), "SWERK": C(4), "ABCKZ": C(1)}),

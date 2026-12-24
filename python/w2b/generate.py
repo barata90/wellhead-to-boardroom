@@ -181,6 +181,8 @@ class Builder:
         eq["ILOAN"] = [f"{i + 1:012d}" for i in range(len(eq))]
         self.equip = eq
         self.sap["EQUI"] = pd.DataFrame({"MANDT": w.CLIENT, "EQUNR": eq.EQUNR, "EQTYP": "M", "EQART": eq.CLASS.str.upper().str[:10], "INVNR": eq.TAG})
+        types = eq.CLASS.drop_duplicates()
+        self.sap["T370K_T"] = pd.DataFrame({"MANDT": w.CLIENT, "SPRAS": "E", "EQART": types.str.upper().str[:10], "EARTX": types.str[:20]})
         self.sap["EQKT"] = pd.DataFrame({"MANDT": w.CLIENT, "EQUNR": eq.EQUNR, "SPRAS": "E", "EQKTX": eq.NAME.str[:40]})
         self.sap["EQUZ"] = pd.DataFrame({"MANDT": w.CLIENT, "EQUNR": eq.EQUNR, "DATBI": "99991231", "EQLFN": "001", "ILOAN": eq.ILOAN})
         self.sap["ILOA"] = pd.DataFrame({"MANDT": w.CLIENT, "ILOAN": eq.ILOAN, "TPLNR": eq.TPLNR, "SWERK": eq.WERKS, "ABCKZ": eq.ABCKZ})

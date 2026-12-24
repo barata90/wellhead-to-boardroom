@@ -31,7 +31,7 @@ stages:
             inputs: {versionSpec: $(nodeVersion)}
           - script: npm ci && python3 tools/make_sidecars.py && npm test
             workingDirectory: sap-s4hana
-            displayName: Lint and unit-test 108 ABAP and CDS files
+            displayName: Lint and unit-test 109 ABAP and CDS files
 
       - job: data
         displayName: Pipeline, warehouse and measures

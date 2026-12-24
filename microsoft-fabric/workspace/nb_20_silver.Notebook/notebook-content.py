@@ -163,7 +163,7 @@ write_table(latest(bronze("sap_malfunction"), "MaintenanceNotification").select(
 
 write_table(bronze("sap_equipment").select(
     short_id("Equipment").alias("equipment_id"), F.trim("TechnicalTag").alias("tag"), F.initcap(F.trim("EquipmentName")).alias("equipment"),
-    F.initcap(F.trim("TechnicalObjectType")).alias("equipment_class"), F.trim("FunctionalLocation").alias("functional_location"),
+    F.trim("TechnicalObjectTypeDesc").alias("equipment_class"), F.trim("FunctionalLocation").alias("functional_location"),
     F.col("MaintenancePlant").alias("plant"), F.trim("ABCIndicator").alias("criticality")), "silver.equipment")
 
 critical = bronze("sap_material_plant").groupBy("Material").agg(F.min("ABCIndicator").alias("abc"), F.max("PlannedDeliveryDurationInDays").alias("planned_days"))
