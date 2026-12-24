@@ -11,7 +11,7 @@ table 'Time view'
 
 		calculationItem 'Same period last year' = CALCULATE(SELECTEDMEASURE(), SAMEPERIODLASTYEAR('Date'[Date]))
 
-		calculationItem 'Year to date' = CALCULATE(SELECTEDMEASURE(), DATESYTD('Date'[Date]))
+		calculationItem 'Year to date' = CALCULATE(CALCULATE(SELECTEDMEASURE(), DATESYTD('Date'[Date])), 'Date'[Closed month] = TRUE())
 
 		calculationItem 'Change from previous month' =
 				VAR Now = SELECTEDMEASURE()

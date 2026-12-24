@@ -1,3 +1,6 @@
+import { story } from './data';
+import { int } from './format';
+
 export type Level = 'Executed' | 'Validated' | 'Written';
 
 export const LEVELS: Record<Level, string> = {
@@ -29,7 +32,7 @@ export const ROLE_MAP: Array<{ area: string; rows: Requirement[] }> = [
         asks: 'CDS views, associations, annotations, access controls, OData exposure',
         here: '16 extraction views, seven of them with change data capture, one consumption view with 11 access controls behind them, and an OData V4 service.',
         level: 'Validated',
-        how: 'abaplint reads all 108 files without a finding. Activation in a real system is still to come.',
+        how: 'abaplint reads all 109 files without a finding. Activation in a real system is still to come.',
         look: [
           ['Extraction views', 'sap-s4hana/src/extraction/'],
           ['Consumption view and service', 'sap-s4hana/src/consumption/'],
@@ -106,7 +109,7 @@ export const ROLE_MAP: Array<{ area: string; rows: Requirement[] }> = [
         asks: 'Semantic models, DAX, Power Query',
         here: '39 measures with a definition, an owner and a rule each, a calculation group for time, and incremental refresh on the ledger.',
         level: 'Executed',
-        how: 'The DAX ran in NusaBI and gave the same 2,986 results as independent SQL. The model loads in Microsoft\'s Tabular Object Model, and its Power Query passes Microsoft\'s parser.',
+        how: `The DAX ran in NusaBI and gave the same ${int(story.pipeline.dax_values)} results as independent SQL. The model loads in Microsoft's Tabular Object Model, and its Power Query passes Microsoft's parser.`,
         look: [
           ['Model in TMDL', 'power-bi/Sambuk Upstream.SemanticModel/'],
           ['KPI catalog', 'docs/kpi-catalog.md'],

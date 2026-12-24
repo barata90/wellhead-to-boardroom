@@ -75,8 +75,8 @@ table 'Key measures'
 		displayFolder: Finance
 		lineageTag: be1b7da5-05b4-33cf-c371-bfb32d8bb7e8
 
-	/// Revenue from 1 January to the last day in view. The financial year is the calendar year. Owner: Financial controller. Source: ACDOCA.
-	measure 'Revenue year to date' = TOTALYTD([Revenue], 'Date'[Date])
+	/// Revenue from 1 January to the end of the last closed month in view. The financial year is the calendar year. Closed months only, so a line on a chart stops where the ledger stops. Owner: Financial controller. Source: ACDOCA.
+	measure 'Revenue year to date' = CALCULATE(TOTALYTD([Revenue], 'Date'[Date]), 'Date'[Closed month] = TRUE())
 		formatString: $#,0;-$#,0;$#,0
 		displayFolder: Finance
 		lineageTag: 939bbedb-a594-f336-d40d-cce523da507c
@@ -210,8 +210,14 @@ table 'Key measures'
 		displayFolder: HSE
 		lineageTag: 4596c0a6-c82a-bf58-e9ec-f150a00ad39b
 
-	/// TRIR over the twelve months ending with the last month in view. One injury moves a monthly rate too much to say anything. Twelve months is the shortest window shown to the board. Owner: HSE data steward. Source: SAP EHS incident log and HSE return.
-	measure 'TRIR last 12 months' = CALCULATE([TRIR], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH))
+	/// TRIR over the twelve months ending with the last closed month in view. One injury moves a monthly rate too much to say anything. Twelve months is the shortest window shown to the board, so the measure stays blank until twelve months of hours are in. Owner: HSE data steward. Source: SAP EHS incident log and HSE return.
+	measure 'TRIR last 12 months' =
+			CALCULATE(
+			    VAR Twelve = DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH)
+			    VAR Months = CALCULATE(DISTINCTCOUNT('Exposure hours'[Month start]), Twelve)
+			    RETURN IF(Months = 12, CALCULATE([TRIR], Twelve)),
+			    'Date'[Closed month] = TRUE()
+			)
 		formatString: #,0.00
 		displayFolder: HSE
 		lineageTag: 500e925d-6b1e-560a-1f32-125f24217a2f

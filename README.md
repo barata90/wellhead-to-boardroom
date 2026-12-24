@@ -30,11 +30,11 @@ It is a work sample for a data analyst role on SAP S/4HANA, SAP Datasphere, Micr
 
 | Part | Check | Result |
 |---|---|---|
-| Measures | DAX in one engine against SQL in two others | 2,986 values, no difference |
+| Measures | DAX in one engine against SQL in two others | 2,906 values, no difference |
 | Ledger | rows and debits against control totals computed in ABAP | 138 comparisons, no difference |
 | Planted errors | quality rules, quarantine and repairs | 147 of 147 found |
 | Notebooks | Spark 4.0 and Spark 3.5, the versions behind Fabric runtimes 2.0 and 1.3 | the same 48 tables from both |
-| ABAP and CDS | abaplint, and ABAP Unit on an open-source runtime | 108 files without a finding, 16 tests pass |
+| ABAP and CDS | abaplint, and ABAP Unit on an open-source runtime | 109 files without a finding, 16 tests pass |
 | Warehouse | compiled for Fabric, executed on SQL Server 2022 | no warning; 28 keys hold |
 | Semantic model | loaded with Microsoft's Tabular Object Model | no error |
 | Power Query | parsed with Microsoft's own parser | 25 scripts, no error |
@@ -45,6 +45,8 @@ It is a work sample for a data analyst role on SAP S/4HANA, SAP Datasphere, Micr
 At every push GitHub generates the data again on a new machine, runs the notebooks and the tests, and stops if a committed number differs from its own. Two things are not repeated there: the second run on Spark 3.5, and the DAX engine. NusaBI's source is private, so its results are committed as a file.
 
 The tests found real faults, and the fixes are in the history. Orders promised for next year had disappeared from every report, because the calendar ended too early. A month without production showed a unit cost. An approval that timed out marked the whole flow as failed.
+
+One fault passed every test. The rolling injury rate went on for eleven months after the data ended, and DAX and SQL agreed on it, because both had the same wrong definition. It only showed on the chart. Comparing engines proves the calculation, not the definition, so a test now checks that no measure about the past has a value in the future.
 
 ## What has not run on a real system
 

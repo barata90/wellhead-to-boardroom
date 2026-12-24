@@ -157,12 +157,14 @@ def build() -> dict:
 
     # ---- the pipeline ------------------------------------------------------------------------------------
     rows = one("SELECT SUM(row_count) FROM ops.ingest_log")[0]
+    by_dax = {(r[0], r[1], *map(str, r[2:-1])) for r in json.loads((ROOT / "evidence" / "dax_nusabi.json").read_text()) if r[-1] is not None}
     out["pipeline"] = {
         "as_of": str(one("SELECT MAX(posting_date) FROM gold.fact_journal")[0])[:10], "rows_landed": int(rows), "journal_lines": one("SELECT COUNT(*) FROM gold.fact_journal")[0], "entities": one("SELECT COUNT(*) FROM ops.ingest_log")[0],
         "rules": one("SELECT COUNT(*) FROM gold.fact_quality_result")[0], "rules_passed": one("SELECT COUNT(*) FROM gold.fact_quality_result WHERE status = 'Pass'")[0],
         "warnings": one("SELECT COUNT(*) FROM gold.fact_quality_result WHERE status = 'Warning'")[0],
         "sap_comparisons": one("SELECT COUNT(*) FROM ops.reconciliation")[0], "sap_differences": one("SELECT COUNT(*) FROM ops.reconciliation WHERE row_difference <> 0 OR debit_difference <> 0")[0],
-        "quarantined": one("SELECT COUNT(*) FROM quarantine.rejected")[0], "measures": len(c.kpis), "tables": len(c.tables)}
+        "quarantined": one("SELECT COUNT(*) FROM quarantine.rejected")[0], "measures": len(c.kpis), "tables": len(c.tables),
+        "dax_values": len(by_dax & kpi.keys())}
     out["rules"] = many("SELECT rule_id, rule, severity, owner, status, failed_rows, checked_rows, examples FROM gold.fact_quality_result ORDER BY rule_id").to_dict("records")
     return out
 

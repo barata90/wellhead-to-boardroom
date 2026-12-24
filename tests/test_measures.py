@@ -41,6 +41,13 @@ def test_nothing_is_missing_on_either_side(by_sql, by_dax, contract):
     assert not only_dax, only_dax[:10]
 
 
+def test_no_measure_about_the_past_has_a_value_in_the_future(by_dax, lake):
+    """The calendar runs into next year. DAX and SQL once agreed on a rolling rate for months without any data."""
+    last = lake.execute("SELECT MAX(year_month) FROM gold.dim_date WHERE is_closed_month").fetchone()[0]
+    ahead = {k[0] for k in by_dax if k[1] == "month" and k[2] > last}
+    assert ahead == {"Open order value", "Quality rules passed"}, "orders are promised for next year, and a rule has no month"
+
+
 def test_unit_cost_change_has_no_remainder(by_dax):
     """Spending part + volume part = the whole change."""
     changes = {k[1:]: v for k, v in by_dax.items() if k[0] == "Unit cost change" and k[1] == "month"}

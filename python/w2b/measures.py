@@ -65,20 +65,23 @@ def special(con, check: str, grain: str) -> list[tuple]:
         part = "year(month_start)" + site
         # a site without a posting this month still has a year to date, so the running sum is over all months in the calendar
         return con.execute(f"""
-            WITH cal AS (SELECT DISTINCT month_start FROM gold.dim_date), s AS (SELECT DISTINCT site_id FROM wide WHERE revenue IS NOT NULL),
+            WITH cal AS (SELECT DISTINCT month_start FROM gold.dim_date WHERE is_closed_month), s AS (SELECT DISTINCT site_id FROM wide WHERE revenue IS NOT NULL),
                  g AS (SELECT cal.month_start{site}, SUM(revenue) AS r FROM cal CROSS JOIN s LEFT JOIN wide USING (month_start, site_id) GROUP BY ALL)
             SELECT strftime(month_start, '%Y-%m'){site}, SUM(r) OVER (PARTITION BY {part} ORDER BY month_start) FROM g""").fetchall()
     if check == "production_per_day":
         keys = [k.replace("site_id", "f.site_id") for k in GRAINS[grain]]
         return con.execute(f"SELECT {''.join(k + ', ' for k in keys)} SUM(produced_boe) / COUNT(DISTINCT f.date) FROM gold.fact_production f JOIN gold.dim_date d ON d.date = f.date"
                            + (" GROUP BY " + ", ".join(keys) if keys else "")).fetchall()
-    if check == "trir_12m" and grain in ("month", "month_site"):
-        site = ", site_id" if grain == "month_site" else ""
+    if check == "trir_12m":
+        # the window ends with the last closed month of each group, and it needs hours in all twelve months
+        by = [key.replace("d.", "") for key in GRAINS[grain]]
+        same_site = "AND w.site_id = e.site_id" if "site_id" in by else ""
         return con.execute(f"""
-            WITH cal AS (SELECT DISTINCT month_start FROM gold.dim_date), s AS (SELECT DISTINCT site_id FROM wide WHERE exposure_hours IS NOT NULL),
-                 g AS (SELECT cal.month_start{site}, SUM(COALESCE(recordables, 0)) AS n, SUM(exposure_hours) AS h FROM cal CROSS JOIN s LEFT JOIN wide USING (month_start, site_id) GROUP BY ALL)
-            SELECT strftime(month_start, '%Y-%m'){site}, 1e6 * SUM(n) OVER w / SUM(h) OVER w FROM g
-            WINDOW w AS (PARTITION BY {site[2:] or '1'} ORDER BY month_start ROWS 11 PRECEDING)""").fetchall()
+            WITH s AS (SELECT DISTINCT site_id FROM wide WHERE exposure_hours IS NOT NULL),
+                 e AS (SELECT {''.join(b + ', ' for b in by)} MAX(month_start) AS last FROM gold.dim_date CROSS JOIN s WHERE is_closed_month {'GROUP BY ' + ', '.join(by) if by else ''})
+            SELECT {''.join('e.' + b + ', ' for b in by)} 1e6 * SUM(COALESCE(w.recordables, 0)) / SUM(w.exposure_hours)
+            FROM e JOIN wide w ON w.month_start BETWEEN e.last - INTERVAL 11 MONTH AND e.last {same_site}
+            GROUP BY ALL HAVING COUNT(DISTINCT w.month_start) FILTER (w.exposure_hours IS NOT NULL) = 12""").fetchall()
     if check == "rules_passed" and grain == "total":
         return con.execute("SELECT 1.0 * COUNT(*) FILTER (status = 'Pass') / COUNT(*) FROM gold.fact_quality_result").fetchall()
     return []

@@ -186,15 +186,15 @@ RETURN IF(ISBLANK(CostBefore) || ISBLANK([Produced boe]), BLANK(), DIVIDE(CostBe
 
 ### Revenue year to date
 
-Revenue from 1 January to the last day in view.
+Revenue from 1 January to the end of the last closed month in view.
 
-- **Rule:** The financial year is the calendar year.
+- **Rule:** The financial year is the calendar year. Closed months only, so a line on a chart stops where the ledger stops.
 - **Owner:** Financial controller
 - **Source:** ACDOCA
 
 ```dax
 Revenue year to date =
-TOTALYTD([Revenue], 'Date'[Date])
+CALCULATE(TOTALYTD([Revenue], 'Date'[Date]), 'Date'[Closed month] = TRUE())
 ```
 
 ## Operations
@@ -549,15 +549,20 @@ DIVIDE(([Recordable injuries] + 0) * 1000000, [Hours worked])
 
 ### TRIR last 12 months
 
-TRIR over the twelve months ending with the last month in view.
+TRIR over the twelve months ending with the last closed month in view.
 
-- **Rule:** One injury moves a monthly rate too much to say anything. Twelve months is the shortest window shown to the board.
+- **Rule:** One injury moves a monthly rate too much to say anything. Twelve months is the shortest window shown to the board, so the measure stays blank until twelve months of hours are in.
 - **Owner:** HSE data steward
 - **Source:** SAP EHS incident log and HSE return
 
 ```dax
 TRIR last 12 months =
-CALCULATE([TRIR], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH))
+CALCULATE(
+    VAR Twelve = DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH)
+    VAR Months = CALCULATE(DISTINCTCOUNT('Exposure hours'[Month start]), Twelve)
+    RETURN IF(Months = 12, CALCULATE([TRIR], Twelve)),
+    'Date'[Closed month] = TRUE()
+)
 ```
 
 ### Near misses per million hours

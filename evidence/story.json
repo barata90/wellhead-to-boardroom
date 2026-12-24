@@ -1919,7 +1919,8 @@
   "sap_differences": 0,
   "quarantined": 24,
   "measures": 39,
-  "tables": 18
+  "tables": 18,
+  "dax_values": 2906
  },
  "rules": [
   {

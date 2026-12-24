@@ -119,7 +119,7 @@ sealed class Builder(JsonNode contract)
             };
             if (Text(c["type"]) == "date") column.FormatString = "dd mmm yyyy";
             if (Text(c["type"]) == "int") column.FormatString = "0";
-            if (label == "Chance on time") column.FormatString = "0%";
+            if (c["format"] != null) column.FormatString = Text(c["format"]);
             if (label == "Country") column.DataCategory = "Country";
             if (c["confidential"]!.GetValue<bool>()) column.Description = "Confidential. Removed from every role except HR business partner by object-level security.";
             table.Columns.Add(column);
@@ -212,7 +212,7 @@ sealed class Builder(JsonNode contract)
             ("Selected period", "SELECTEDMEASURE()", null),
             ("Previous month", "CALCULATE(SELECTEDMEASURE(), DATEADD('Date'[Date], -1, MONTH))", null),
             ("Same period last year", "CALCULATE(SELECTEDMEASURE(), SAMEPERIODLASTYEAR('Date'[Date]))", null),
-            ("Year to date", "CALCULATE(SELECTEDMEASURE(), DATESYTD('Date'[Date]))", null),
+            ("Year to date", "CALCULATE(CALCULATE(SELECTEDMEASURE(), DATESYTD('Date'[Date])), 'Date'[Closed month] = TRUE())", null),
             ("Change from previous month", "VAR Now = SELECTEDMEASURE()\nVAR Before = CALCULATE(SELECTEDMEASURE(), DATEADD('Date'[Date], -1, MONTH))\nRETURN IF(ISBLANK(Now) || ISBLANK(Before), BLANK(), DIVIDE(Now - Before, Before))", percent),
         ];
         for (var i = 0; i < items.Length; i++)

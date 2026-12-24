@@ -174,10 +174,10 @@ kpis:
     format: usd
     better: up
     check: revenue_ytd
-    definition: Revenue from 1 January to the last day in view.
-    rule: The financial year is the calendar year.
+    definition: Revenue from 1 January to the end of the last closed month in view.
+    rule: The financial year is the calendar year. Closed months only, so a line on a chart stops where the ledger stops.
     source: ACDOCA
-    dax: TOTALYTD([Revenue], 'Date'[Date])
+    dax: CALCULATE(TOTALYTD([Revenue], 'Date'[Date]), 'Date'[Closed month] = TRUE())
 
   # ---------------------------------------------------------------- operations
   - name: Produced boe
@@ -430,10 +430,16 @@ kpis:
     format: number2
     better: down
     check: trir_12m
-    definition: TRIR over the twelve months ending with the last month in view.
-    rule: One injury moves a monthly rate too much to say anything. Twelve months is the shortest window shown to the board.
+    definition: TRIR over the twelve months ending with the last closed month in view.
+    rule: One injury moves a monthly rate too much to say anything. Twelve months is the shortest window shown to the board, so the measure stays blank until twelve months of hours are in.
     source: SAP EHS incident log and HSE return
-    dax: CALCULATE([TRIR], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH))
+    dax: |-
+      CALCULATE(
+          VAR Twelve = DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH)
+          VAR Months = CALCULATE(DISTINCTCOUNT('Exposure hours'[Month start]), Twelve)
+          RETURN IF(Months = 12, CALCULATE([TRIR], Twelve)),
+          'Date'[Closed month] = TRUE()
+      )
 
   - name: Near misses per million hours
     folder: HSE

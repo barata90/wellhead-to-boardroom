@@ -371,7 +371,8 @@ export default function Home() {
             <div className="head">
               <h2>The report is live</h2>
               <p className="lead">
-                It runs in NusaBI, a business intelligence tool that I built. NusaBI understands DAX, so I used it to check the Power BI model: 2,986 results from its engine match independent SQL, without a difference.
+                It runs in NusaBI, a business intelligence tool that I built. NusaBI understands DAX, so I used it to check the Power BI model: {int(story.pipeline.dax_values)} results from its engine match independent SQL, without a
+                difference.
               </p>
             </div>
             <ReportFrame />
