@@ -17,7 +17,7 @@ Power BI Desktop runs on Windows with a license, so it was not available here. T
 2. **DuckDB** computes the same figures from the gold tables with SQL that is built from the components in the catalog, without looking at the DAX (`python/w2b/measures.py`).
 3. **SQL Server 2022** computes them in the warehouse with the view and the function that the board pack uses.
 
-`tests/test_measures.py` compares 1 with 2: 2,906 values, no difference above rounding. `tests/test_warehouse.py` compares 3 with 1.
+`tests/test_measures.py` compares 1 with 2: 2,906 values, no difference above rounding. `tests/test_warehouse.py` compares 3 with 1, by month and site: 1,904 of the same values, no difference.
 
 What this does not show: how the Power BI engine itself behaves with these measures, and how fast.
 

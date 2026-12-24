@@ -60,7 +60,7 @@ def test_warehouse_equals_dax(db):
                 continue
             assert math.isclose(value, dax[key], rel_tol=1e-9, abs_tol=1e-6), (key, value, dax[key])
             compared += 1
-    assert compared > 1500
+    assert f"{compared:,} of them in SQL Server" in (ROOT / "README.md").read_text()
 
 
 def test_site_manager_sees_one_site(db):

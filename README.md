@@ -30,7 +30,7 @@ It is a work sample for a data analyst role on SAP S/4HANA, SAP Datasphere, Micr
 
 | Part | Check | Result |
 |---|---|---|
-| Measures | DAX in one engine against SQL in two others | 2,906 values, no difference |
+| Measures | DAX in one engine against SQL in two others | 2,906 values match in DuckDB, 1,904 of them in SQL Server too, no difference |
 | Ledger | rows and debits against control totals computed in ABAP | 138 comparisons, no difference |
 | Planted errors | quality rules, quarantine and repairs | 147 of 147 found |
 | Notebooks | Spark 4.0 and Spark 3.5, the versions behind Fabric runtimes 2.0 and 1.3 | the same 48 tables from both |

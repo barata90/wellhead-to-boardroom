@@ -56,7 +56,7 @@ def test_the_documents_quote_the_current_numbers():
     story = json.loads((ROOT / "evidence" / "story.json").read_text())
     pipeline, forecast = story["pipeline"], story["warning"]["backtest"]
     readme, evidence = (ROOT / "README.md").read_text(), (ROOT / "evidence" / "README.md").read_text()
-    for number in (f"{pipeline['rows_landed']:,} rows from {pipeline['entities']} sources", f"{pipeline['dax_values']:,} values, no difference", f"{pipeline['sap_comparisons']} comparisons, no difference",
+    for number in (f"{pipeline['rows_landed']:,} rows from {pipeline['entities']} sources", f"{pipeline['dax_values']:,} values match in DuckDB", f"{pipeline['sap_comparisons']} comparisons, no difference",
                    f"{forecast['forecasts']} past forecasts", f"right in {forecast['right']['survival']:.0%} of cases, {forecast['late_caught']['survival']:.0%} of late orders caught"):
         assert number in readme, number
     assert f"{pipeline['dax_values']:,} values, no difference" in evidence
