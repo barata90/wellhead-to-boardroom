@@ -68,10 +68,10 @@ make site       # or: cd site && npm run dev
 
 ## Ask it from an assistant
 
-Add `https://wellhead-to-boardroom.vercel.app/api/mcp` as an MCP server in Claude, VS Code or another client, then ask "Why did unit cost rise in March 2026?" or "Which critical orders will probably be late?". It has six read-only tools.
+Add `https://wellhead-to-boardroom.vercel.app/api/mcp` as an MCP server in VS Code, Copilot or another client, then ask "Why did unit cost rise in March 2026?" or "Which critical orders will probably be late?". It has six read-only tools.
 
 ## About
 
-Built by [Barata Amrin](https://www.linkedin.com/in/barata-a-81b051b6/), statistician at Statistics Indonesia, with Claude as pair programmer. The live report runs in NusaBI, my own business intelligence tool; only its compiled build is included in `site/public/report`.
+Built by [Barata Amrin](https://www.linkedin.com/in/barata-a-81b051b6/), statistician at Statistics Indonesia. The live report runs in NusaBI, my own business intelligence tool; only its compiled build is included in `site/public/report`.
 
 SAP, Microsoft and Snowflake own their product names and have no connection with this project. `tests/sap-schemas` holds SAP's public schemas under the Apache License 2.0.

@@ -209,7 +209,7 @@ export const ROLE_MAP: Array<{ area: string; rows: Requirement[] }> = [
       },
       {
         asks: 'MCP servers',
-        here: 'Six tools that answer questions about the KPIs from Claude, Copilot or any other MCP client. You can call it from this page.',
+        here: 'Six tools that answer questions about the KPIs from Copilot, VS Code or any other MCP client. You can call it from this page.',
         level: 'Executed',
         how: 'It is running at /api/mcp.',
         look: [['Server', 'site/src/app/api/mcp/route.ts']],

@@ -1,7 +1,7 @@
 import { createMcpHandler } from 'mcp-handler';
 import { call, tools, type ToolName } from '@/lib/tools';
 
-// A read-only Model Context Protocol server over the published KPIs. Claude, Copilot and other clients connect to
+// A read-only Model Context Protocol server over the published KPIs. Copilot, VS Code and other clients connect to
 // /api/mcp without a login, because the data is synthetic and pay is left out.
 const handler = createMcpHandler(
   (server) => {

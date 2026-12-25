@@ -389,7 +389,7 @@ export default function Home() {
               </div>
               <div className="stack">
                 <h3>Or ask it from your own assistant</h3>
-                <p>The same KPIs answer over the Model Context Protocol. Add this address to Claude, Copilot or another client. It can read, it cannot write, and it runs without the HR role.</p>
+                <p>The same KPIs answer over the Model Context Protocol. Add this address to Copilot, VS Code or another client. It can read, it cannot write, and it runs without the HR role.</p>
                 <McpConsole url={`${site}/api/mcp`} first={first} />
               </div>
             </div>

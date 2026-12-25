@@ -25,7 +25,7 @@ export function Bottom() {
     <footer className="bottom">
       <div className="wrap">
         <p>
-          Sambuk Energy, its people and its data are invented. This site has no connection with SAP, Microsoft, Snowflake or any energy company, and their product names belong to them. Built by Barata Amrin with Claude as pair programmer.{' '}
+          Sambuk Energy, its people and its data are invented. This site has no connection with SAP, Microsoft, Snowflake or any energy company, and their product names belong to them. Built by Barata Amrin.{' '}
           <a href={GITHUB}>github.com/barata90</a>
         </p>
       </div>
